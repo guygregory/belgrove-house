@@ -115,6 +115,10 @@ def tour():
     check(set(t['tracks']) == set(EXPECTED), 'Shot list')
     check(set(t['views']) == set(VIEWS), 'Missing saved camera')
     check(len(t['surfaces']) < 1024, 'Material table exceeds packing limit')
+    finishes = {m['name']: m for m in t['surfaces']}
+    for name in ('Belgrove | north light box', 'West | patinated planters'):
+        m = finishes[name]
+        check(m['emit'] == 0 and m['metal'] == 0 and m['rough'] >= .8, f'Expected a matte finish on {name}')
     curves = read('grade.json')
     limits = read('limits.json')
     count = 0

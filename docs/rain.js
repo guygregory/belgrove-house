@@ -17,13 +17,14 @@ export function rainfall(shelter) {
   }
   geometry.setAttribute('position',new T.BufferAttribute(position,3));
   geometry.setAttribute('speed',new T.BufferAttribute(speed,1));
-  const uniforms = {shelter:{value:shelter}, seconds:{value:0}, lengthScale:{value:1}};
+  const uniforms = {shelter:{value:shelter}, seconds:{value:0}, lengthScale:{value:1}, foreground:{value:false}};
   const object = new T.LineSegments(geometry,new T.ShaderMaterial({
     uniforms, transparent:true, depthWrite:false,
     vertexShader:`
       attribute float speed;
       uniform sampler2D shelter;
       uniform float seconds,lengthScale;
+      uniform bool foreground;
       varying float visibility;
       void main() {
         vec3 motion=vec3(1.25,-7.2,.65)*abs(speed);
@@ -39,6 +40,9 @@ export function rainfall(shelter) {
         visibility*=speed>.0?.36:.064;
         if(speed<0.) p-=motion*.066*lengthScale;
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+        // On the long-lens pass all drops are closer than the nearest roof.
+        // Keep their projected size and motion at the front of the depth range.
+        if(foreground) gl_Position.z=-gl_Position.w;
       }`,
     fragmentShader:`
       varying float visibility;
@@ -48,9 +52,10 @@ export function rainfall(shelter) {
   object.frustumCulled = false;
   object.renderOrder = 1;
   object.visible = false;
-  return {object, update(time, tier, raining) {
+  return {object, update(time, tier, raining, near) {
     object.visible = raining;
     if (!raining) return;
+    uniforms.foreground.value = near > 26;
     uniforms.seconds.value = time;
     uniforms.lengthScale.value = [.82,.9,1,1.1][tier];
     geometry.setDrawRange(0, [14000,30000,50000,count*2][tier]);

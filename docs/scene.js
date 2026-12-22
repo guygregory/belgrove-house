@@ -547,7 +547,7 @@ export class World {
     this.sky.position.copy(pose.eye);
     this.light(pose.key,frame,film,weather,pose.cinematic);
     this.visibility(pose,frame,film);
-    this.rain.update(time,this.quality,weather==='rain');
+    this.rain.update(time,this.quality,weather==='rain',this.camera.near);
     this.renderer.setRenderTarget(buffer);
     this.renderer.render(this.scene,this.camera);
   }
@@ -560,11 +560,27 @@ export class World {
     const gate = film || !!pose?.cinematic;
     if (!film || paused || !(effect.first || (frame>=496 && frame<511) || (frame>=728 && frame<753))) this.updateTier();
     this.resize(gate,scale);
-    const [a,b] = this.buffers;
+    let [a,b] = this.buffers;
+    // Distant windows on the telephoto pass are subpixel at Low. Cache a
+    // multisample target just for this shot until the next resize.
+    if (key==='reverse' && !a.samples && !this.software && renderer.capabilities.maxSamples>1) {
+      if (!this.buffers[2]) {
+        const skyline=makeTarget(a.width,a.height);
+        skyline.samples=Math.min(4,renderer.capabilities.maxSamples);
+        skyline.depthTexture=new T.DepthTexture(a.width,a.height,T.UnsignedIntType);
+        this.buffers.push(skyline);
+      }
+      a=this.buffers[2];
+    }
+    // Once the dissolve finishes, make the incoming shot the only source
+    // for both the zoom and the window highlights. The outgoing buffer may
+    // hold any previous view, especially on a skipped frame or a resize.
+    const incoming = effect.mix === 1;
+    const blend = incoming ? 0 : effect.mix;
     if (!effect.black) {
-      if (effect.mix < 1) this.draw(film ? sample(this.tour,frame,effect.first||key) : pose,
-                                     frame,film,weather,a,time);
-      if (effect.mix > 0) this.draw(sample(this.tour,frame,effect.second),frame,film,weather,b,time);
+      const primary = incoming ? effect.second : effect.first || key;
+      this.draw(film ? sample(this.tour,frame,primary) : pose,frame,film,weather,a,time);
+      if (blend > 0) this.draw(sample(this.tour,frame,effect.second),frame,film,weather,b,time);
     }
     const v = this.filters;
     v.a.value=a.texture;
@@ -582,11 +598,11 @@ export class World {
     v.colourRow.value=!gate || weather ? 0 : effect.first
       ? T.MathUtils.lerp(this.rows[effect.first],this.rows[effect.second],effect.mix)
       : this.rows[key];
-    v.b.value=effect.mix>0 ? b.texture : a.texture;
-    v.zoomA.value.set(...effect.a);
+    v.b.value=blend>0 ? b.texture : a.texture;
+    v.zoomA.value.set(...(incoming ? effect.b : effect.a));
     v.zoomB.value.set(...effect.b);
     v.pivot.value.set(effect.center[0]/1280,1-effect.center[1]/720);
-    v.blend.value=effect.mix;
+    v.blend.value=blend;
     v.black.value=effect.black;
     v.film.value=gate;
     v.samples.value=[7,13,23,37][this.quality];

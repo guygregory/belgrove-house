@@ -148,6 +148,10 @@ export function setCamera(camera, pose, aspect, original) {
   camera.fov = 2 * Math.atan(18 / lens / denom) * 180 / Math.PI;
   camera.aspect = aspect;
   camera.near = inside(key) ? .04 : aerial(key) ? (eye.y > 60 ? 2.8 : .6) : .13;
+  // The nearest roof along this telephoto pass is over 190 m away.
+  // Resolve the shallow window reveals in the distance. On takeover the
+  // visitor can turn towards much closer objects, so keep the normal range.
+  if (original && key === 'reverse') camera.near = 120;
   camera.far = 11200;
   camera.updateProjectionMatrix();
   if (shift[0] || shiftY) {

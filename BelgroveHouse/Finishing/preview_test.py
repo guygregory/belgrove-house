@@ -100,6 +100,40 @@ def verify(page, base, loops):
     print('Playback, zoom takeover, restart, rain, Underground and office checks passed')
 
 
+def verify_cinematic_frames(page, base):
+    """Check the zooms with skipped frames and the foreground rain on the skyline."""
+    probe = base + '__cinematic_check.html'
+    page.route(probe, lambda route: route.fulfill(
+        content_type='text/html', body='<canvas style="width:640px;height:360px"></canvas>'))
+    page.goto(probe)
+    results = page.evaluate("""async () => {
+        const {World} = await import('./scene.js');
+        const canvas = document.querySelector('canvas');
+        const world = new World(canvas, () => {});
+        await world.load(() => {});
+        world.requestTier(0);
+        world.updateTier();
+        const draw = (frame, weather=null, time=0) => world.render({film:true, frame, weather, time});
+        function capture(previous, frame) {
+            draw(previous);
+            draw(frame);
+            return canvas.toDataURL();
+        }
+        const leaks = [294, 295, 296, 367].filter(f => capture(f < 300 ? 293 : 366, f) !== capture(71, f));
+        function moves(weather) {
+            draw(109, weather, 1.8);
+            const still = canvas.toDataURL();
+            draw(109, weather, 1.93);
+            return still !== canvas.toDataURL();
+        }
+        return {leaks, rain:moves('rain'), sun:moves('daylight')};
+    }""")
+    assert not results['leaks'], f"Previous view leaked into frames {results['leaks']}"
+    assert results['rain'] and not results['sun'], 'Check rain against the fixed skyline camera'
+    print('Zoom frames passed with continuous and skipped playback')
+    print('Foreground rain visible across the skyline')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', help='Preview a deployed copy instead of the local docs folder')
@@ -112,6 +146,7 @@ def main():
         try:
             page = browser.new_page(viewport={'width': 1280, 'height': 800})
             verify(page, base, args.loops)
+            verify_cinematic_frames(page, base)
         finally:
             browser.close()
 

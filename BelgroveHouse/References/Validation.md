@@ -20,6 +20,14 @@ The hotel has a single static draw group of 28,554 triangles at every quality se
 | 27.76 s | 694 | Colonnade passes across the façade |
 | 28.40 s | 710 | Columns and terrace edge remain in front |
 
+## Cinematic checks
+
+- Compared all 47 frames of the reverse view (89–135) at Low and High, tracking the windows on both sides of the skyline. Four lower building volumes shared walls with the taller buildings around them. The web model retains the outer walls. The camera uses a 120 m near plane for this shot only. The nearest visible roof is over 190 m away.
+- At frame 109, the browser test holds the camera still and advances the weather clock. The foreground drops should move in Rain, while the Daylight image should stay unchanged.
+- Checked the office ceiling across frames 255–282 after removing the reflective strip and clips below the slab. The concrete runs continuously above them.
+- The [browser test](../Finishing/preview_test.py) draws frames 294–296 and 367 after two different camera histories. The resulting images must match pixel for pixel. This catches highlights carried across a completed dissolve when playback skips frames.
+- The [asset check](../Finishing/check.py) verifies that the terrace planter panels and the sign facing Euston Road are matte and emit no light. The façade sign uses the supplied artwork. The interface and closing title retain their original colours.
+
 ## Delivery checks
 
 - Reopened the native file in Blender 5.3.1 in a separate folder. Checked the relative paths, camera cuts, saved views and hotel transform. A clean Python 3.13 environment reproduced all 19 generated site files byte for byte.

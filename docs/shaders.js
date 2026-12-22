@@ -185,8 +185,9 @@ void main() {
     if(!gl_FrontFacing || interior>.5)discard;
     vec4 s=texture2D(artwork, vTile);
     if(s.a<.5) discard;
-    gl_FragColor=vec4(mix(s.rgb,vec3(1.,.99,.82),.10+gold*.22),1.);
-    return;
+    // The physical sign is matte enamel. Decode the supplied sRGB artwork
+    // as diffuse reflectance and shade it with the rest of the façade.
+    base=mix(s.rgb/12.92,pow((s.rgb+.055)/1.055,vec3(2.4)),step(vec3(.04045),s.rgb));
   }
   if(tile >= 0.) {
     vec3 tex=texture(albedo, vec3(vTile,tile)).rgb;
