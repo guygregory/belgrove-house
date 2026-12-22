@@ -30,7 +30,7 @@ Blender starts at 1. The web edit starts at 0 and runs at 25 frames per second. 
 
 Each animated camera carries `web_shot`, `web_in` and `web_out` properties. Edit its position, quaternion and focal-length curves directly. Preserve a 36 mm horizontal sensor. Each saved camera uses its position, lens and `web_target` property for the browser. Update its target as well as its Blender orientation when reframing.
 
-The browser converts (x, y, z) to (x, z, −y) and writes rotations in XYZW order. A film takeover transfers the selected optical zoom into the camera lens and lens shift. The same 16:9 frame stays visible while orbiting that shot. The six views adapt to the screen shape.
+The browser converts (x, y, z) to (x, z, −y) and writes rotations in XYZW order. Cinematic keeps its 16:9 composition during playback and pause. Taking control transfers the shot’s optical zoom and lens shift to a camera that fills the browser. On narrow screens, the vertical field of view widens up to 92° before zoom. Shots that already exceed 92° keep their original field of view.
 
 **Entrance** looks across Euston Road from the opening of the guided tour *A visit before the fit-out* (frame 151, counting from zero at 30 fps). The saved camera has a 66° vertical field of view at 16:9. The browser adjusts the framing to keep the roof in view and the doors above the scene controls.
 

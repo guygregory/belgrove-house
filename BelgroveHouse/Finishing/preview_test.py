@@ -68,6 +68,10 @@ def verify(page, base, loops):
     page.mouse.move(514, 356)
     page.mouse.up()
     page.wait_for_function("() => readTour().mode === 'manual' && readTour().fading")
+    page.wait_for_function("""() => {
+        const [w,h] = readTour().render.resolution;
+        return Math.abs(h - w * innerHeight / innerWidth) < 1;
+    }""", timeout=3000)
     assert page.evaluate("['office','void'].includes(readTour().render.key)")
     assert credit.is_visible()
     page.locator('#cinematic').click()
@@ -158,6 +162,28 @@ def verify_cinematic_frames(page, base):
     assert results['rain'] and not results['sun'], 'Check rain against the fixed skyline camera'
     print('Zoom frames passed with continuous and skipped playback')
     print('Foreground rain visible across the skyline')
+    page.evaluate("""async ({world, Flight, view}) => {
+        const {handover, Orbit} = await import('./camera.js');
+        const {canvas, camera, tour} = world;
+        const gl = world.renderer.getContext();
+        for (const [width, height, frame] of [[390,844,31], [844,390,289], [640,360,598]]) {
+            canvas.style.width = width + 'px';
+            canvas.style.height = height + 'px';
+            world.render({film:true, frame, time:0, paused:true});
+            if (camera.aspect !== 16/9) throw Error('Cinematic lost its framing');
+            const pose = new Orbit(handover(tour, frame)).pose;
+            world.render({film:false, frame, pose, time:0});
+            const viewport = gl.getParameter(gl.VIEWPORT);
+            const aspect = width/height;
+            if (![0,0,canvas.width,canvas.height].every((n,i) => n === viewport[i]) ||
+                camera.aspect !== aspect) throw Error('Bars or stretching on takeover at ' + frame);
+            const fov = camera.fov;
+            const flight = new Flight(tour, pose, view(tour, 'entrance'));
+            world.render({film:false, frame, pose:flight.sample(0, aspect, .8), time:0});
+            if (Math.abs(camera.fov - fov) > 1e-6) throw Error('Lens jump on departure at ' + frame);
+        }
+    }""", model)
+    print('Full viewport and smooth departure passed in portrait, landscape and 16:9')
     glass = page.evaluate("""async ({world, view}) => {
         const {PANE} = await import('./shaders.js');
         const table = world.uniforms.finishes.value;

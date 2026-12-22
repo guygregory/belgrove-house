@@ -413,8 +413,12 @@ export class World {
         this.renderer.initRenderTarget(fbo);
       }
     }
-    const vw = Math.round(Math.min(cw,ch*aspect)), vh = Math.round(vw/aspect);
-    this.rect = [Math.floor((cw-vw)/2),Math.floor((ch-vh)/2),vw,vh];
+    if (film) {
+      const vw = Math.round(Math.min(cw,ch*aspect)), vh = Math.round(vw/aspect);
+      this.rect = [Math.floor((cw-vw)/2),Math.floor((ch-vh)/2),vw,vh];
+    } else {
+      this.rect = [0,0,cw,ch];
+    }
     this.filters.pixel.value.set(1/tw,1/th);
     this.aspect = aspect;
   }
@@ -562,9 +566,10 @@ export class World {
     renderer.info.reset();
     const effect = effects(film ? frame : 0);
     const key = film ? shotAt(this.tour,frame) : pose.key;
-    const gate = film || !!pose?.cinematic;
+    // Keep the shot's lighting and grade on takeover. Only the film uses a 16:9 viewport.
+    const filmLook = film || !!pose?.cinematic;
     if (!film || paused || !(effect.first || (frame>=496 && frame<511) || (frame>=728 && frame<753))) this.updateTier();
-    this.resize(gate,scale);
+    this.resize(film,scale);
     let [a,b] = this.buffers;
     // Distant windows on the telephoto pass are subpixel at Low. Cache a
     // multisample target just for this shot until the next resize.
@@ -600,7 +605,7 @@ export class World {
         .multiply(this.camera.matrixWorld).multiply(this.camera.projectionMatrixInverse);
       v.shutter.value=key==='terrace'?.41:key==='roof'?.52:.34;
     }
-    v.colourRow.value=!gate || weather ? 0 : effect.first
+    v.colourRow.value=!filmLook || weather ? 0 : effect.first
       ? T.MathUtils.lerp(this.rows[effect.first],this.rows[effect.second],effect.mix)
       : this.rows[key];
     v.b.value=blend>0 ? b.texture : a.texture;
@@ -609,16 +614,16 @@ export class World {
     v.pivot.value.set(effect.center[0]/1280,1-effect.center[1]/720);
     v.blend.value=blend;
     v.black.value=effect.black;
-    v.film.value=gate;
+    v.film.value=filmLook;
     v.samples.value=[7,13,23,37][this.quality];
-    v.cutFrame.value=film ? frame : gate && inside(key) ? 301 : 0;
+    v.cutFrame.value=film ? frame : filmLook && inside(key) ? 301 : 0;
     v.curtain.value=film ? ramp(frame,[740,1,745,.86,747,.50,749,.255,752,.035,753,0]) : 1;
     if (effect.logo) {
       const {x,width,word,clip,alpha,blur,boost}=effect.logo;
       v.title.value.set(x,width,word,clip);
       v.printArt.value.set(alpha,blur,boost,0);
     } else v.printArt.value.set(0,0,0,0);
-    const colour = !gate || weather ? [1,1,1] :
+    const colour = !filmLook || weather ? [1,1,1] :
         key==='sunrise' ? [.88,.92,.78] : key==='junction' ? [1.03,1.015,.91] :
         key==='reverse' ? [.98,1.02,1.] : key==='office' ? [.98,1.015,.99] :
         ['void','foyer'].includes(key) ? [1.035,.968,1.10] : [1.01,1,.99];

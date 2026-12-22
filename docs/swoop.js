@@ -365,7 +365,7 @@ export class Flight {
     const p=between(this.path[i],this.path[i+1]||this.path[i],f);
     const {x,y,z}=p.angles;
     const rotation=new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ'));
-    const a=framing(this.from,aspect,this.from.cinematic,clearHeight);
+    const a=framing(this.from,aspect,false,clearHeight);
     const b=framing(this.to,aspect,false,clearHeight);
     const shift=[lerp(a[1],b[1],u),lerp(a[2],b[2],u)];
     const lens=18/Math.tan(degToRad(lerp(a[0],b[0],u))*.5)/clamp(aspect,1.14,2.1);

@@ -8,7 +8,7 @@ This interactive reconstruction follows the cameras of the Belgrove House sizzle
 
 ## Take the camera
 
-**Play cinematic** starts a continuous 33.92-second loop. Drag, pan, zoom or select a view at any time to take control. The picture stays in 3D and the music fades over three seconds. **Pause** holds a shot. **Resume** continues from there. After exploring, **Cinematic** starts again from the beginning.
+**Play cinematic** starts a continuous 33.92-second loop. Drag, pan, zoom or select a view at any time to take control. The 3D view fills the browser as soon as you take control, and the music fades over three seconds. **Pause** holds a shot. **Resume** continues from there. After exploring, **Cinematic** starts again from the beginning.
 
 | Control | Mouse or touch | Keyboard |
 | --- | --- | --- |

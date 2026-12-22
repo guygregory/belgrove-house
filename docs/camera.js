@@ -107,6 +107,7 @@ export function sample(tour, frame, key = shotAt(tour, frame)) {
 export function handover(tour, frame) {
   const pose = sample(tour, frame);
   pose.cinematic = true;
+  pose.filmLens = pose.lens;
   pose.frame = frame;
   const e = effects(frame);
   // Move the optical zoom into the projection so a drag keeps its scale even
@@ -138,6 +139,13 @@ export function framing(pose, aspect, original, clearHeight=pose.clearHeight) {
   // clocktower are visible together with their foreground landmarks.
   const narrow = {tube:.66,walkway:.73,garden:.83,auto:.88,office:.97};
   let denom = original ? ASPECT : clamp(aspect, narrow[key] || 1.14, 2.1);
+  if (!original && pose.cinematic) {
+    // Match OMP's portrait widening. Limit it at 92° before applying zoom
+    // so an already wide shot keeps its lens and pinch remains responsive.
+    const widen = Math.max(1, (1.48 / aspect) ** .64);
+    const limit = Math.tan(46 * Math.PI / 180) * pose.filmLens * ASPECT / 18;
+    denom = ASPECT / Math.min(widen, Math.max(1, limit));
+  }
   // Preserve the guided tour's 52° lens at 16:9. Keep both banks of
   // panels in portrait and the far parapet on ultrawide displays.
   let [shiftX, shiftY] = shift;

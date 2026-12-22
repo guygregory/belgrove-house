@@ -6,7 +6,9 @@ The tour uses the same metre grid and camera data for film playback, manual orbi
 
 The web edit contains 848 frames at 25 fps. The ten tracks contain 767 sampled poses, including overlapping ranges. The 48 kHz stereo source decodes to 1,628,160 samples per channel. The complete loop is 33.92 seconds. [Film.txt](Film.txt) records the source checksums.
 
-Mouse and emulated touch each took control at 22 points in the film. The checks included the office at frame 270, the changes of dominant camera at 290 and 362, the black transition at 500, the terrace at 598 and the closing title. The viewer retained the starting camera position, orientation, projection offset, aspect and optical scale. The two-finger test combined pan and pinch. Re-entering Cinematic during the fade stopped the old source and restarted from zero.
+Mouse and emulated touch each took control at 22 points in the film. The checks included the office at frame 270, the changes of dominant camera at 290 and 362, the black transition at 500, the terrace at 598 and the closing title. The viewer retained the starting camera position, orientation, lens shift and optical zoom while switching from 16:9 to the full browser area. The two-finger test combined pan and pinch. Re-entering Cinematic during the fade stopped the old source and restarted from zero.
+
+Checked takeover on a 390 × 844 touch viewport and at 1441 × 901 and 1561 × 641 on desktop. Rotating or resizing the browser kept the 3D view edge to edge. Returning to Cinematic restored the original 16:9 frame.
 
 The hotel has a single static draw group of 28,554 triangles at every quality setting. All 17,792 distinct source positions were accounted for in the compressed geometry. Projecting those vertices through all 151 poses from 23 to 29 seconds gave a maximum quantisation difference below 0.001 pixel at 1280 × 720. This measures geometry rounding. It cannot measure differences in shading or motion blur.
 
