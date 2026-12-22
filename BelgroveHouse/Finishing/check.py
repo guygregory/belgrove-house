@@ -14,7 +14,7 @@ NATIVE = ROOT / 'BelgroveHouse'
 DOCS = ROOT / 'docs'
 ASSETS = DOCS / 'assets'
 MASTER = NATIVE / 'Belgrove_House.blend'
-VIEWS = ('entrance', 'tube', 'walkway', 'terrace', 'garden', 'office')
+VIEWS = ('entrance', 'tube', 'walkway', 'garden', 'office', 'rooftop')
 EXPECTED = ['sunrise', 'junction', 'reverse', 'roof', 'garden', 'gallery', 'office', 'void',
             'foyer', 'terrace']
 parser = argparse.ArgumentParser(description=__doc__)
@@ -113,7 +113,9 @@ def tour():
     check(t['cuts'] == list(map(list, zip([0, 56, 89, 136, 194, 213, 255, 290, 362, 501], EXPECTED))),
           'Unexpected timeline markers')
     check(set(t['tracks']) == set(EXPECTED), 'Shot list')
-    check(set(t['views']) == set(VIEWS), 'Missing saved camera')
+    check(tuple(t['views']) == VIEWS, 'Saved camera order')
+    nav = exact(DOCS / 'index.html').read_text('utf8')
+    check(tuple(re.findall(r'<button data-view="([^"]+)"', nav)) == VIEWS, 'View buttons or keyboard order')
     check(len(t['surfaces']) < 1024, 'Material table exceeds packing limit')
     finishes = {m['name']: m for m in t['surfaces']}
     for name in ('Belgrove | north light box', 'West | patinated planters'):

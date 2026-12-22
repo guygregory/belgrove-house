@@ -27,11 +27,11 @@ Select a thumbnail or press **1–6** to fly between views. The Office routes pa
 
 The film follows its own lighting cues until you choose **Daylight**, **Rain** or **Golden Hour**. Your selection follows you between cameras. The sliders offer **Auto**, **Low**, **Medium**, **High** and **Ultra** quality. Use Low to reduce GPU load or a higher level to inspect planting, shadows and surface detail.
 
-| 1 · Main entrance | 2 · Underground entrance | 3 · West walkway |
+| 1 · Entrance | 2 · Tube | 3 · West walkway |
 | --- | --- | --- |
 | ![Full façade and main entrance from across Euston Road](docs/assets/entrance.webp) | ![Station sign and roundel](docs/assets/tube.webp) | ![St Pancras clocktower](docs/assets/walkway.webp) |
-| **4 · Terrace** | **5 · South garden** | **6 · Office interior** |
-| ![Covered colonnade](docs/assets/terrace.webp) | ![Planting between brick towers](docs/assets/garden.webp) | ![Vacant office floor](docs/assets/office.webp) |
+| **4 · South garden** | **5 · Office** | **6 · Rooftop** |
+| ![Planting between brick towers](docs/assets/garden.webp) | ![Vacant office floor](docs/assets/office.webp) | ![Solar panels and roof plant looking towards King’s Cross station](docs/assets/rooftop.webp) |
 
 ## Run locally
 

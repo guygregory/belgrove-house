@@ -81,7 +81,7 @@ for k, tr in tour['tracks'].items():
     print(k, min(v), max(v))
     del model
 print('Views', limits['views'])
-(OUT / 'limits.json').write_text(json.dumps(limits, separators=(',', ':')) + '\n', 'utf-8')
+(OUT / 'limits.json').write_text(json.dumps(limits, separators=(',', ':')) + '\n', 'utf-8', newline='\n')
 del main
 
 # Capture the surrounding architecture with the central volume excluded.

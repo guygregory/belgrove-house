@@ -24,7 +24,7 @@ assert (scene.frame_start, scene.frame_end) == (1, 848)
 tracks = {ob['web_shot']: ob for ob in scene.objects if 'web_shot' in ob}
 views = {ob['web_view']: ob for ob in scene.objects if 'web_view' in ob}
 assert len(tracks) == 10
-assert set(views) == {'tube', 'entrance', 'walkway', 'garden', 'office', 'terrace'}
+assert tuple(views) == ('entrance', 'tube', 'walkway', 'garden', 'office', 'rooftop')
 assert sum(cam['web_out'] - cam['web_in'] + 1 for cam in tracks.values()) == 767
 cuts = sorted((marker.frame, marker.camera['web_shot'])
               for marker in scene.timeline_markers if marker.camera)

@@ -34,6 +34,8 @@ The browser converts (x, y, z) to (x, z, −y) and writes rotations in XYZW orde
 
 **Entrance** looks across Euston Road from the opening of the guided tour *A visit before the fit-out* (frame 151, counting from zero at 30 fps). The saved camera has a 66° vertical field of view at 16:9. The browser adjusts the framing to keep the roof in view and the doors above the scene controls.
 
+**Rooftop** looks north over the solar array and plant towards King’s Cross station. It uses the camera from frame 1907 of the same guided tour with a 52° vertical field of view at 16:9. On narrow screens the view widens to show both banks of panels. The rooftop preset is independent of the film’s roof and terrace shots.
+
 ## Rebuild the web assets
 
 The website is already built. To make changes, use a separate checkout, Blender 5.3.1 and 64-bit Python 3.13. From the repository root, run the following in PowerShell with Blender on PATH.
@@ -66,7 +68,7 @@ Use the [local server instructions](../README.md#run-locally). Try the saved vie
 
 Run `python BelgroveHouse/Finishing/check.py` after fetching LFS to verify a release. After deliberate edits, inspect the files and use `--write` to regenerate [the native manifest](SHA256SUMS.txt) and [the repository manifest](../SHA256SUMS). The hashes cover the checked-out binary files, including the full Blender file. They exclude the manifest’s own bytes.
 
-An optional browser check exercises a complete loop, interruption during a zoom, immediate replay, rain and three saved views. Install Playwright independently of the exporter. To test an installed Edge browser, use `--channel msedge` instead of downloading Chromium.
+An optional browser check exercises a complete loop, interruption during a zoom, immediate replay, rain and all six saved views. Install Playwright independently of the exporter. To test an installed Edge browser, use `--channel msedge` instead of downloading Chromium.
 
 ```sh
 python -m pip install playwright

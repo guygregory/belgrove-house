@@ -1,7 +1,7 @@
 // Guided flights between the architectural views. Coordinates are in the
 // same local metre grid as the Blender cameras, with Y up.
 import * as T from './vendor/three.module.min.js';
-import {view, fly, clamp, framing} from './camera.js';
+import {view, fly, sample, clamp, framing} from './camera.js';
 
 const {lerp, smoothstep, degToRad, radToDeg} = T.MathUtils;
 const shortest = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -46,11 +46,11 @@ function sweep(a,b,clearance,maxPull=47) {
 }
 
 // Leave the walkway between the columns, above the handrail and below the
-// soffit. Approach the two terrace cameras from the open side of the loggia.
+// soffit. The final film shot also leaves via the open side of the loggia.
 const corner=mark(-26,10,-36.6,-108,5);
 const west=mark(-26,23,-17,-70,-5);
 const walkway=[west,mark(-19.9,22,-17.8,-32,-2),mark(-16.1,21.35,-17.8,4,1)];
-const terrace=[mark(-28,26,1,-54,-9)];
+const loggia=mark(-28,26,1,-54,-9);
 const garden=[mark(-27,34,38,-36,-13),mark(-12,29,47,-16,-2)];
 
 // Each last approach uses a straight, level run normal to one surveyed
@@ -73,14 +73,18 @@ const south=[
 const gardenEdge=mark(0,26.8,48,0,-10);
 const drift=mark(-28,15,-14.7,-90,-22);
 const approach=mark(-24,8,-13.3,-91,-7);
-const order=['entrance','tube','walkway','terrace','garden','office','auto'];
+// Rise clear of the louvres before turning north across the solar array.
+const roofWest=[mark(-36,39,-11,-84,-17),mark(-36,59,5,-66,-32),mark(-28,68,15,-47,-41)];
+// The film rail is a junction for takeovers, independent of the six buttons.
+const railFrame=612;
+const order=['entrance','tube','walkway','terrace','garden','office','rooftop','auto'];
 
 function landmarks(a,b) {
   if (order.indexOf(a.key)>order.indexOf(b.key)) return landmarks(b,a).reverse();
   switch(a.key+'-'+b.key) {
     case 'entrance-tube': return sweep(a,b,19);
     case 'entrance-walkway': return [...sweep(a,west,27,24),...walkway];
-    case 'entrance-terrace': return [...sweep(a,terrace[0],29,24),...terrace];
+    case 'entrance-terrace': return [...sweep(a,loggia,29,24),loggia];
     case 'entrance-garden': return sweep(a,b,39);
     case 'entrance-office': return [
       mark(30,18,-53,124,3),mark(28,16,-31,105,-7),mark(26.5,10,-16,94,-13),
@@ -98,10 +102,19 @@ function landmarks(a,b) {
       ...walkway.slice().reverse(),mark(-38,33,9,-61,-14),...garden];
     case 'walkway-office': return [
       ...walkway.slice().reverse(),drift,approach,...westWindow];
-    case 'terrace-garden': return [...terrace,mark(-34,33,19,-50,-12),...garden];
+    case 'terrace-garden': return [loggia,mark(-34,33,19,-50,-12),...garden];
     case 'terrace-office': return [
       mark(-25,21,-8,-59,-22),drift,approach,...westWindow];
     case 'garden-office': return [gardenEdge,mark(0,22,53,0,-21),...south];
+    case 'entrance-rooftop': return sweep(a,b,22,38);
+    case 'tube-rooftop': return [corner,mark(-32,24,-30,-103,-5),...roofWest];
+    case 'walkway-rooftop': return [...walkway.slice().reverse(),...roofWest];
+    case 'terrace-rooftop': return [loggia,mark(-33,43,9,-51,-22),roofWest[2]];
+    case 'garden-rooftop': return [
+      mark(-2,28,46,-7,-1),mark(-8,40,50,-15,-16),mark(-14,55,43,-21,-28),
+      mark(-17,65,30,-28,-37)];
+    case 'office-rooftop': return [
+      ...westWindow.slice().reverse(),approach,drift,west,...roofWest];
   }
   return [];
 }
@@ -153,6 +166,7 @@ function measure(points) {
 }
 
 function startAt(tour,key) {
+  if (key==='terrace') return station(sample(tour,railFrame,key));
   return station(key==='auto'?fly(-.46):view(tour,key));
 }
 
@@ -162,7 +176,7 @@ const descent={
   entrance:[mark(24,41,-89,160,-13)],
   tube:[mark(-37,42,-47,-124,-32),mark(-30,21,-37,-108,-15),corner],
   walkway:[mark(-46,42,-17,-77,-26),...walkway],
-  terrace:[mark(-44,41,7,-58,-25),...terrace],
+  terrace:[mark(-44,41,7,-58,-25),loggia],
   garden:[mark(0,39,60,0,-17),gardenEdge],
 };
 const approaches=[
@@ -196,6 +210,8 @@ function skyTurn(a,b) {
 }
 
 function arrive(a,b) {
+  if (b.key==='rooftop' && Math.hypot(a.eye.x,a.eye.z)<40)
+    return curve([a,...sweep(a,b,5,8),b]);
   const via=b.key==='office' ? approachFrom(a.eye) : descent[b.key] || [];
   return curve([a,...skyTurn(a,via[0] || b),...via,b]);
 }
@@ -243,12 +259,12 @@ function route(tour,from,to) {
   }
   const origin=k==='gallery' ? 'office' : k;
   const end=direct(tour,origin,to);
-  if (from.cinematic && k==='terrace' && from.frame>621) {
+  if (from.cinematic && k==='terrace' && from.frame>railFrame) {
     // Back out of the colonnade along its own camera rail.
     const prefix=[station(from,'rail')];
     const {poses,start}=tour.tracks.terrace;
     const endFrame=Math.min(Math.floor(from.frame),start+poses.length-1);
-    for (let i=endFrame-2;i>612;i-=3) {
+    for (let i=endFrame-2;i>railFrame;i-=3) {
       const pose=poses[i-start];
       prefix.push(station({eye:new T.Vector3().fromArray(pose),
         rotation:new T.Quaternion().fromArray(pose,3).normalize()},'rail'));

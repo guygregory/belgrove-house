@@ -97,18 +97,26 @@ def verify(page, base, loops):
     x, y, z = entrance['eye']
     assert x > 20 and 9 < y < 13 and z < -70 and 15 < entrance['lens'] < 16, 'Check the Euston Road camera'
     print('Home returns to the wide entrance view across Euston Road')
+    names = ['Entrance', 'Tube', 'West walkway', 'South garden', 'Office', 'Rooftop']
+    assert page.locator('[data-view] span').all_text_contents() == names
     page.keyboard.press('6')
     page.wait_for_function("() => readTour().flight > .3")
-    page.keyboard.press('5')
+    page.keyboard.press('4')
     page.wait_for_function("() => readTour().render.key === 'garden' && readTour().flight === null")
-    page.emulate_media(reduced_motion='reduce')
     page.keyboard.press('6')
-    assert page.evaluate("readTour().view === 'office' && readTour().flight === null")
-    page.wait_for_function("() => readTour().render.key === 'office'")
-    print('Mid-flight redirection and reduced motion passed')
+    page.wait_for_function("() => readTour().render.key === 'rooftop' && readTour().flight === null")
+    roof = page.evaluate('readTour()')
+    x, y, z = roof['eye']
+    assert -16 < x < -14 and 68 < y < 69 and 20 < z < 21 and 20 < roof['lens'] < 21
+    page.emulate_media(reduced_motion='reduce')
+    for index, key in enumerate(('entrance', 'tube', 'walkway', 'garden', 'office', 'rooftop'), 1):
+        page.keyboard.press(str(index))
+        page.wait_for_function('key => readTour().render.key === key', arg=key)
+        assert page.evaluate('key => readTour().view === key && readTour().flight === null', key)
+    print('Mid-flight redirection, Rooftop and all six shortcuts with reduced motion passed')
     if bad:
         raise RuntimeError(bad)
-    print('Playback, zoom takeover, restart, rain, Underground and office checks passed')
+    print('Playback, zoom takeover, restart, rain, Tube and Office checks passed')
 
 
 def verify_cinematic_frames(page, base):
@@ -157,12 +165,12 @@ def verify_cinematic_frames(page, base):
         const saved = data.slice();
         // The fourth component of the second texel holds style and flags.
         const finish = i => table.image.width*4*i + 7;
-        const terrace = view(world.tour, 'terrace');
+        const walkway = view(world.tour, 'walkway');
         const excluded = ['Commute glass', 'Mirror', 'Belgrove | north light box',
                           'West | patinated planters', 'Front | Window reveals'];
         function frame(k) {
-            const film = k !== 'terrace';
-            world.render({film, pose:terrace, frame:film ? k : 590, weather:'daylight', time:0});
+            const film = k !== 'walkway';
+            world.render({film, pose:walkway, frame:film ? k : 590, weather:'daylight', time:0});
             return world.canvas.toDataURL();
         }
         function bends(k, match) {
@@ -180,14 +188,14 @@ def verify_cinematic_frames(page, base):
         return {
             exclusions: world.tour.surfaces.every(({name}, i) =>
                 !excluded.includes(name) || !(saved[finish(i)] & PANE)),
-            terrace: bends('terrace', /^Promenade /),
+            walkway: bends('walkway', /^Promenade /),
             film: bends(628, /^Promenade /),
             nearby: bends(109, /^CityPane/),
             distant: bends(109, /^Film facade /),
         };
     }""", model)
     assert all(glass.values()), f'Check window reflection coverage and repeatability {glass}'
-    print('Window reflections passed for the terrace, film, nearby buildings and skyline')
+    print('Window reflections passed for the west walkway, film, nearby buildings and skyline')
     check = Path(__file__).with_name('check_flights.js').read_text('utf-8')
     flights = page.evaluate(check, model)
     assert flights == {'pairs': 30, 'panes': 10}, flights

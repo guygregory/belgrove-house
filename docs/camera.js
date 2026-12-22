@@ -129,15 +129,23 @@ export function fly(angle) {
 }
 
 export const inside = key => ['office','gallery','void','foyer'].includes(key);
-const aerial = key => ['auto','sunrise','junction','reverse','roof'].includes(key);
+const overRoof = key => key==='roof' || key==='rooftop';
+const aerial = key => overRoof(key) || ['auto','sunrise','junction','reverse'].includes(key);
 
 export function framing(pose, aspect, original, clearHeight=pose.clearHeight) {
   const {lens, key, shift} = pose;
   // Open the vertical field on tall screens so the station fascia and the
   // clocktower are visible together with their foreground landmarks.
-  const narrow = {tube:.66,walkway:.73,garden:.83,terrace:.85,auto:.88,office:.97};
+  const narrow = {tube:.66,walkway:.73,garden:.83,auto:.88,office:.97};
   let denom = original ? ASPECT : clamp(aspect, narrow[key] || 1.14, 2.1);
-  let shiftY = shift[1];
+  // Preserve the guided tour's 52° lens at 16:9. Keep both banks of
+  // panels in portrait and the far parapet on ultrawide displays.
+  let [shiftX, shiftY] = shift;
+  if (key === 'rooftop') {
+    denom = Math.min(denom, ASPECT, aspect * 1.2);
+    // On phones, leave the right-hand zoom controls clear of the panels.
+    shiftX -= .09 * clamp((.88 - aspect) * 4, 0, 1);
+  }
   if (key === 'entrance' && !original && clearHeight) {
     // At the saved lens, the parapet and threshold project 0.23 and 0.21
     // frame widths above and below the optical axis. Allow 9% sky above
@@ -147,7 +155,7 @@ export function framing(pose, aspect, original, clearHeight=pose.clearHeight) {
     denom = Math.min(fit, 2.06 * aspect, Math.max(1.33, aspect));
     shiftY += 1 - 2 * (sky + roof * fit);
   }
-  return [2 * Math.atan(18 / lens / denom) * 180 / Math.PI,shift[0],shiftY];
+  return [2 * Math.atan(18 / lens / denom) * 180 / Math.PI,shiftX,shiftY];
 }
 
 export function setCamera(camera, pose, aspect, original) {
@@ -229,7 +237,7 @@ export class Orbit {
   }
 
   zoom(amount) {
-    if (this.far && this.pose.key !== 'roof') {
+    if (this.far && !overRoof(this.pose.key)) {
       this.radius = clamp(this.radius * Math.exp(amount), 72, 470);
     } else {
       this.pose.lens = clamp(this.pose.lens * Math.exp(-amount), Math.min(10.2, this.baseLens), Math.max(this.baseLens, 63));
