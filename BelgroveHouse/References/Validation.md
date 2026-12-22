@@ -20,6 +20,20 @@ The hotel has a single static draw group of 28,554 triangles at every quality se
 | 27.76 s | 694 | Colonnade passes across the façade |
 | 28.40 s | 710 | Columns and terrace edge remain in front |
 
+## Saved views
+
+Selecting a thumbnail, pressing 1–6 or returning Home flies the camera along a route in [swoop.js](../../docs/swoop.js). The camera follows a moving focus on open arcs, then uses fixed approach points around the clocktower, columns and window frames. The West walkway and Terrace are 0.83 seconds apart. The longer moves take 1.55 seconds. A second selection can reverse the current path or leave it at a shared point. Reduced motion goes directly to the selected camera.
+
+The Office routes cross one pane at a height of 6.94 m, between the 4.98 m slab and 9.25 m soffit. Coordinates use the local model grid with Y up.
+
+| Exterior view | Window | Crossing point in metres (X, Y, Z) |
+| --- | --- | --- |
+| Entrance | East | 17.62, 6.94, −13.16 |
+| Underground, West walkway, Terrace | West | −17.62, 6.94, −13.16 |
+| South garden | South | 0, 6.94, 41.29 |
+
+The [browser check](../Finishing/preview_test.py) runs [the route test](../Finishing/check_flights.js) against the full detail meshes decoded by the viewer. It tests all 30 directed paths segment by segment, including the street and planting instances. It checks both faces of the glazing on all ten Office flights, rejects other intersections and compares each path with its reverse at 121 times. Run this check after changing cameras, window geometry or surroundings.
+
 ## Cinematic checks
 
 - Compared all 47 frames of the reverse view (89–135) at Low and High, tracking the windows on both sides of the skyline. Four lower building volumes shared walls with the taller buildings around them. The web model retains the outer walls. The camera uses a 120 m near plane for this shot only. The nearest visible roof is over 190 m away.

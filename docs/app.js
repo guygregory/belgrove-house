@@ -1,6 +1,7 @@
+import {Flight} from './swoop.js';
 import {World} from './scene.js';
 import {Soundtrack} from './soundtrack.js';
-import {Orbit, NORTH, fly, view, handover, clamp, shotAt, effects} from './camera.js';
+import {Orbit, NORTH, fly, view, handover, clamp, effects} from './camera.js';
 
 const $ = id => document.getElementById(id);
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -31,11 +32,11 @@ function loadProgress(value) {
 }
 
 const state = {
-  mode:'opening', frame:0, weather:null, currentView:null, orbit:null, angle:-.45,
+  mode:'opening', frame:0, weather:null, currentView:null, flight:null, orbit:null, angle:-.45,
   minimal:false, quality:-1, scale:1, dirty:true, paused:false, ready:false, blocked:false
 };
 let world, sound, raf=0, last=0, clock=0, restorePlayback=false, resumeFromGuide=false;
-let quietTimer=0, picker=null, dissolveToken=0, level, lastChange=0;
+let quietTimer=0, picker=null, level, lastChange=0;
 const costs=[];
 const cinematic = () => state.mode==='cinematic';
 const automatic = () => state.mode==='auto' && !state.paused;
@@ -108,7 +109,7 @@ function quality(choice) {
   setTier(choice<0?world.initialTier:choice);
 }
 function observe(dt, now) {
-  if (state.quality>=0 || (!playing()&&!automatic()&&!pointers.size) || dt<=0 || dt>260 || now-lastChange<2400) return;
+  if (state.quality>=0 || (!playing()&&!automatic()&&!state.flight&&!pointers.size) || dt<=0 || dt>260 || now-lastChange<2400) return;
   if (cinematic() && world.upgrade && state.frame>=760 && state.frame<809) {
     if (level<2) setTier(level+1);
     return;
@@ -121,7 +122,7 @@ function observe(dt, now) {
   if (median>38 || p80>52) {
     if (level>0) {state.scale=1; setTier(level-1);}
     else if (state.scale>.75) {state.scale*=.86;lastChange=now;}
-  } else if (p80<22 && median<19 && now-lastChange>6500 && !world.software) {
+  } else if (!state.flight && p80<22 && median<19 && now-lastChange>6500 && !world.software) {
     if (cinematic() && state.frame<728) {
       // Prepare texture tiles in the background. Promote at the title card
       // so reallocating the render targets cannot interrupt the flight.
@@ -136,14 +137,23 @@ function observe(dt, now) {
   }
 }
 
+function currentPose() {
+  if (state.flight) return state.flight.pose || state.flight.from;
+  if (cinematic()) return handover(world.tour,state.frame);
+  return state.mode==='auto'?fly(state.angle):state.orbit?.pose;
+}
+
+let clearHeight=.83;
 function render() {
   const film=cinematic();
-  const pose=state.mode==='auto'?fly(state.angle):state.orbit?.pose;
-  if (pose?.key==='entrance' && state.dirty) {
-    // The strip keeps its layout when hidden, so toggling the controls
-    // never moves the entrance or changes the visitor's zoom.
-    pose.clearHeight=clamp(bookmarks.getBoundingClientRect().top / canvas.clientHeight, .58, .9);
+  if (state.dirty) {
+    // The strip keeps its height even with the controls hidden.
+    clearHeight=clamp(bookmarks.getBoundingClientRect().top / canvas.clientHeight, .58, .9);
   }
+  const f=state.flight;
+  if (f) f.pose=f.sample(f.elapsed/f.duration,canvas.clientWidth/canvas.clientHeight,clearHeight);
+  const pose=film?null:currentPose();
+  if (pose?.key==='entrance') pose.clearHeight=clearHeight;
   world.render({film, pose, frame:state.frame, weather:state.weather,
                 time:clock, scale:state.scale, paused:state.paused});
   const e=world.camera.matrixWorld.elements;
@@ -155,9 +165,16 @@ function paint(now) {
   if (!ready() || document.hidden) return;
   const dt=last ? now-last : 0;
   last=now;
-  const running=playing() || automatic();
-  if (!state.blocked && !state.paused) clock+=Math.min(dt,120)/1000;
-  if (automatic() && !state.blocked) state.angle+=Math.min(.12,dt/1000)*.082;
+  const running=playing() || automatic() || !!state.flight;
+  if (!state.blocked && !state.paused) {
+    clock+=Math.min(dt,120)/1000;
+    if (state.flight) {
+      // A skipped frame advances along the curve. The guide and hidden tabs
+      // reset the clock separately so their elapsed time stays excluded.
+      state.flight.elapsed+=dt;
+      if (state.flight.elapsed>=state.flight.duration || reduced.matches) state.flight=null;
+    } else if (automatic()) state.angle+=Math.min(.12,dt/1000)*.082;
+  }
   if (playing()) state.frame=sound.time*world.tour.rate;
   const rain=state.weather==='rain' && !state.paused && !state.blocked;
   if (running || rain || state.dirty) {
@@ -177,7 +194,7 @@ function leaveFilm() {
 }
 function begin() {
   if (!state.ready) return;
-  cancelDissolve();
+  state.flight=null;
   leaveFilm();
   if (state.mode==='opening') reveal();
   state.orbit=null;
@@ -225,60 +242,41 @@ function clearance(pose) {
   }
   return world.limits.views[pose.key] ?? 7;
 }
-function cancelDissolve() {
-  ++dissolveToken;
-  $('dissolve').getAnimations().forEach(a=>a.cancel());
-}
-async function changeView(action, dissolve=true) {
-  cancelDissolve();
-  const id = dissolveToken;
-  const shade=$('dissolve');
-  if (dissolve && !reduced.matches) {
-    const a=shade.animate({opacity:[0,1]}, {duration:135,fill:'forwards'});
-    await a.finished.catch(()=>{});
-    if (id!==dissolveToken) return;
-  }
-  action();
+function destination(pose, animate) {
+  const from=currentPose();
+  const auto=pose.key==='auto';
+  leaveFilm();
+  state.mode=auto?'auto':'view';
+  state.currentView=auto?null:pose.key;
+  state.frame=auto?591:590;
+  state.orbit=auto?null:new Orbit(pose,clearance(pose));
+  state.flight=animate && from && !reduced.matches ? new Flight(world.tour,from,pose) : null;
+  if (!state.flight?.duration) state.flight=null;
   last=0;
   chrome(); wake(); invalidate();
-  if (dissolve && !reduced.matches) {
-    await new Promise(resolve => requestAnimationFrame(resolve));
-    if (id!==dissolveToken) return;
-    shade.getAnimations().forEach(a=>a.cancel());
-    shade.animate({opacity:[1,0]}, {duration:235,easing:'ease-out'});
-  }
 }
-function choose(index, dissolve=true) {
+
+function choose(index, animate=true) {
   const button=views[index];
   if (!button || !state.ready) return;
-  if (state.mode==='opening') {reveal();dissolve=false;}
-  if (cinematic()) sound.pause(3);
-  changeView(()=>{
-    leaveFilm();
-    state.mode='view';
-    state.frame=590;
-    state.currentView=button.dataset.view;
-    const pose=view(world.tour,state.currentView);
-    state.orbit=new Orbit(pose,clearance(pose));
-    button.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduced.matches?'instant':'smooth'});
-  },dissolve);
+  if (state.mode==='opening') {reveal();animate=false;}
+  const key=button.dataset.view;
+  if (state.mode==='view' && state.currentView===key) return;
+  destination(view(world.tour,key),animate);
+  button.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduced.matches?'instant':'smooth'});
 }
+
 function autoOrbit() {
   if (automatic()) {takeCamera();return;}
-  if (cinematic()) sound.pause(3);
-  changeView(()=>{
-    leaveFilm();
-    state.mode='auto';
-    state.orbit=null;
-    state.angle=-.46;
-    state.frame=591;
-  });
+  state.angle=-.46;
+  destination(fly(state.angle),true);
 }
+
 function takeCamera() {
-  cancelDissolve();
-  if (cinematic() || automatic()) {
-    const pose=cinematic()?handover(world.tour,state.frame):fly(state.angle);
+  if (state.flight || cinematic() || automatic()) {
+    const pose=currentPose();
     state.orbit=new Orbit(pose,clearance(pose));
+    state.flight=null;
     leaveFilm();
   }
   state.currentView=null;
@@ -286,6 +284,7 @@ function takeCamera() {
   chrome(); wake(); invalidate();
   return state.orbit;
 }
+
 function move(kind,...args) {
   if (!ready() || guide.open) return;
   const orbit = state.mode==='manual' ? state.orbit : takeCamera();
@@ -505,8 +504,9 @@ export async function start() {
 // A read-only status snapshot also lets the local playback checks use the
 // same browser entry point as a visitor. No telemetry leaves the page.
 export function status() {
-  const pose=state.orbit?.pose;
+  const pose=state.flight ? currentPose() : state.orbit?.pose;
   return {mode:state.mode, frame:state.frame, view:state.currentView, weather:state.weather,
+          flight:state.flight ? state.flight.elapsed/state.flight.duration : null,
           ready:state.ready, paused:state.paused, audio:sound?.time, elapsed:sound?.elapsed,
           muted:sound?.muted, audioRunning:!!sound?.live, fading:!!sound?.tail, format:sound?.format,
           samples:sound?.buffer?.length, rate:sound?.buffer?.sampleRate,

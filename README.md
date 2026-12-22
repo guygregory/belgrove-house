@@ -21,6 +21,8 @@ This interactive reconstruction follows the cameras of the Belgrove House sizzle
 | Reset to the entrance | Curved arrow | Home |
 | Show or hide controls | Eye | H |
 
+Select a thumbnail or press **1–6** to fly between views. The Office routes pass through the east, west or south windows. Drag to take control during a move, or choose another view to change course. If your device requests reduced motion, the camera switches directly to the selected view.
+
 **Auto orbit** circles the building. Stop it to keep the current angle. The compass faces true north. Near glass, stairs or railings, the camera orbits locally and uses optical zoom. The camera button saves the current view as a PNG.
 
 The film follows its own lighting cues until you choose **Daylight**, **Rain** or **Golden Hour**. Your selection follows you between cameras. The sliders offer **Auto**, **Low**, **Medium**, **High** and **Ultra** quality. Use Low to reduce GPU load or a higher level to inspect planting, shadows and surface detail.

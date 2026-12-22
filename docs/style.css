@@ -12,7 +12,7 @@
 body,h1,p,h2,h3{margin:0}
 body{overflow:hidden;height:100dvh}
 [hidden],.fallback .live,.opening .live,.opening footer,.fallback canvas,.fallback #full{display:none!important}
-#viewer,canvas,#poster,.edges,#dissolve{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#viewer,canvas,#poster,.edges{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 #viewer{user-select:none;isolation:isolate;background:#000}
 canvas{cursor:grab;outline:none;touch-action:none}
 canvas:active{cursor:grabbing}
@@ -26,7 +26,6 @@ canvas:focus-visible{outline:3px solid #7ccaff;outline-offset:-3px}
   bottom:var(--controls);margin:auto;width:auto;max-width:100%;
   height:min(120vw,100% - var(--controls));object-fit:cover
 }
-#dissolve{background:#071421;opacity:0;pointer-events:none}
 /* Hold the dark part of the gradient behind the location on short screens. */
 .edges{pointer-events:none;background:linear-gradient(180deg,#07121fee 0,#081523aa max(9%,calc(var(--space) + 57px)),transparent max(24%,calc(var(--space) + 125px)),transparent 68%,#07121f96 85%,#07121fed)}
 button,a,input{touch-action:manipulation}

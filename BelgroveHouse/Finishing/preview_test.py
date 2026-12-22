@@ -37,6 +37,7 @@ def verify(page, base, loops):
     page.context.on('response', lambda response: bad.append(f'{response.status} {response.url}')
                     if response.status >= 400 else None)
     page.on('console', lambda m: bad.append(m.text) if 'GL_INVALID_' in m.text else None)
+    page.emulate_media(reduced_motion='no-preference')
     page.goto(base, wait_until='domcontentloaded')
     page.wait_for_selector('#begin:visible,#fallback:visible', timeout=120000)
     if page.locator('#fallback').is_visible():
@@ -75,6 +76,7 @@ def verify(page, base, loops):
     page.locator('[data-light=rain]').click()
     for view in ('tube', 'office'):
         page.locator(f'[data-view={view}]').click()
+        page.wait_for_function("() => readTour().render.key === 'flight' && readTour().flight > 0")
         page.wait_for_function('id => readTour().view === id && readTour().render.key === id', arg=view)
         assert page.evaluate("readTour().weather === 'rain'")
     page.wait_for_function('() => !readTour().fading && !readTour().audioRunning')
@@ -95,6 +97,15 @@ def verify(page, base, loops):
     x, y, z = entrance['eye']
     assert x > 20 and 9 < y < 13 and z < -70 and 15 < entrance['lens'] < 16, 'Check the Euston Road camera'
     print('Home returns to the wide entrance view across Euston Road')
+    page.keyboard.press('6')
+    page.wait_for_function("() => readTour().flight > .3")
+    page.keyboard.press('5')
+    page.wait_for_function("() => readTour().render.key === 'garden' && readTour().flight === null")
+    page.emulate_media(reduced_motion='reduce')
+    page.keyboard.press('6')
+    assert page.evaluate("readTour().view === 'office' && readTour().flight === null")
+    page.wait_for_function("() => readTour().render.key === 'office'")
+    print('Mid-flight redirection and reduced motion passed')
     if bad:
         raise RuntimeError(bad)
     print('Playback, zoom takeover, restart, rain, Underground and office checks passed')
@@ -106,13 +117,20 @@ def verify_cinematic_frames(page, base):
     page.route(probe, lambda route: route.fulfill(
         content_type='text/html', body='<canvas style="width:640px;height:360px"></canvas>'))
     page.goto(probe)
-    results = page.evaluate("""async () => {
+    model = page.evaluate_handle("""async () => {
         const {World} = await import('./scene.js');
         const canvas = document.querySelector('canvas');
         const world = new World(canvas, () => {});
         await world.load(() => {});
         world.requestTier(0);
         world.updateTier();
+        const T = await import('./vendor/three.module.min.js');
+        const {Flight} = await import('./swoop.js');
+        const {view} = await import('./camera.js');
+        return {world, T, Flight, view};
+    }""")
+    results = page.evaluate("""({world}) => {
+        const canvas = world.canvas;
         const draw = (frame, weather=null, time=0) => world.render({film:true, frame, weather, time});
         function capture(previous, frame) {
             draw(previous);
@@ -127,11 +145,16 @@ def verify_cinematic_frames(page, base):
             return still !== canvas.toDataURL();
         }
         return {leaks, rain:moves('rain'), sun:moves('daylight')};
-    }""")
+    }""", model)
     assert not results['leaks'], f"Previous view leaked into frames {results['leaks']}"
     assert results['rain'] and not results['sun'], 'Check rain against the fixed skyline camera'
     print('Zoom frames passed with continuous and skipped playback')
     print('Foreground rain visible across the skyline')
+    check = Path(__file__).with_name('check_flights.js').read_text('utf-8')
+    flights = page.evaluate(check, model)
+    assert flights == {'pairs': 30, 'panes': 10}, flights
+    print('All 30 preset flights cleared the model, including ten through office windows')
+    model.dispose()
 
 
 def main():

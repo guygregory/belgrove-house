@@ -468,14 +468,19 @@ export class World {
   }
 
   visibility(pose, frame, film) {
-    const {eye,key} = pose;
-    const interior = inside(key);
+    const {eye} = pose;
+    const key = pose.set || pose.key;
+    const interior = pose.room===undefined ? inside(key) : pose.room>.8;
     const lobby = key === 'void' || key === 'foyer';
     const distant = ['reverse','junction','sunrise'].includes(key);
     const high = eye.y > 46;
     const tier = this.quality;
+    // Use detailed planting on the upper decks. Keep the same detail as
+    // the entrance, street and office views when a flight begins or ends.
+    const deck = key==='flight' && eye.y>16 && eye.y<36 && Math.abs(eye.z)<53;
+    const planted = deck ? (eye.z>9 ? 'garden' : 'terrace') : key;
     const dense = tier>=1 && this.active.has('planting') &&
-      (['garden','walkway','terrace'].includes(key) || (tier>=2 && key==='roof'));
+      (['garden','walkway','terrace'].includes(planted) || (tier>=2 && key==='roof'));
     const camera = this.camera;
     this.frustum.setFromProjectionMatrix(this.clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     const early = (film && frame < 89) || (!film && (key === 'junction' || key === 'sunrise'));
@@ -514,13 +519,13 @@ export class World {
       } else if (show && (group==='plants' || group==='botany')) {
         const tree = species.startsWith('Plane');
         if (!tree && (interior || distant) && tier<2) show=false;
-        else show=planting(e,this.frustum,dense,key,tier);
+        else show=planting(e,this.frustum,dense,planted,tier);
       }
       mesh.visible=show;
     }
   }
 
-  light(key, frame, film, weather, retain=false) {
+  light(key, frame, film, weather, retain=false, room=+inside(key)) {
     const cue = (film || retain) && !weather;
     const dawn = cue && key==='sunrise';
     const golden = weather==='golden' || (cue && (key==='junction'||key==='sunrise'));
@@ -531,12 +536,12 @@ export class World {
     u.gold.value = golden ? dawn ? .87 : .75 : 0;
     u.dawn.value = +dawn;
     u.sunshine.value.copy(direction);
-    u.interior.value = +inside(key);
-    const field = this.fields[key] ?? this.fields[inside(key) ? 'office' : 'west'];
+    u.interior.value = room;
+    const field = this.fields[key] ?? this.fields[room>0 ? 'office' : 'west'];
     u.irradiance.value = field.map;
     u.fieldMin.value.copy(field.min);
     u.fieldInv.value.copy(field.inv);
-    u.zone.value = key==='void'?2:key==='foyer'?3:inside(key)?1:0;
+    u.zone.value = key==='void'?2:key==='foyer'?3:room>0?1:0;
     u.grade.value = dawn ? .57 : cue && key==='junction' ? .92 : cue && key==='reverse' ? .84 : cue && inside(key) ? .96 : 1.04;
     u.gridReveal.value = !film || frame<501 || frame>=539 ? 45 : ramp(frame,[501,-10,513,-2.7,517,1.257,520,3.064,524,4.89,527,7.041,530,10.78,532,16.833,534,27.3,536,39.8,539,43]);
     this.shadow(direction, wet ? 'rain' : dawn ? 'dawn' : golden ? 'golden' : 'day');
@@ -545,7 +550,7 @@ export class World {
   draw(pose, frame, film, weather, buffer, time) {
     setCamera(this.camera,pose,this.aspect,film);
     this.sky.position.copy(pose.eye);
-    this.light(pose.key,frame,film,weather,pose.cinematic);
+    this.light(pose.set || pose.key,frame,film,weather,pose.cinematic,pose.room);
     this.visibility(pose,frame,film);
     this.rain.update(time,this.quality,weather==='rain',this.camera.near);
     this.renderer.setRenderTarget(buffer);

@@ -247,7 +247,7 @@ void main() {
   vec4 openings=texture(irradiance,clamp(sampleAt,vec3(.0),vec3(1.)));
   float incidence=dot(n,openings.gba*2.-1.);
   float windowFlux=pow(openings.r,3.)*max(.21,1.+1.31*incidence);
-  if(interior>.5) {
+  if(interior>0.) {
     float nearWindow=smoothstep(.15,.65,boundary);
     float internal=1.-smoothstep(-.25,1.15,-opening);
     float lower=1.-smoothstep(-2.7,.3,point.y);
@@ -287,8 +287,10 @@ void main() {
     float portal=max(windowSide,windowFace);
     indirectRoom+=vec3(.88,.72,.47)*sun*NoL*max(.08,portal)*.64;
     indirectRoom+=base*emission*.28;
-    lit=mix(portals,indirectRoom,internal);
-    if(zone>1 && point.z<.0)lit=portals;
+    // Let the eye adapt through the opening as the camera crosses a pane.
+    vec3 room=mix(portals,indirectRoom,internal);
+    if(zone>1 && point.z<.0)room=portals;
+    lit=mix(lit,room,interior);
   } else if (all(greaterThan(sampleAt,vec3(0.))) && all(lessThan(sampleAt,vec3(1.)))) {
     float lightness=clamp(.37+windowFlux*.76,.37,1.2);
     lit=base*(lit/max(base,vec3(.01)) - ambientLight*weather*(1.-lightness));
@@ -313,6 +315,9 @@ void main() {
     }
     lit=mix(vec3(.019,.065,.085),reflected*reflected,.87);
     lit*=vec3(.68,.91,1.02)*(.78+.22*obstruction);
+    // An almost touching sheet of glass must not fill the frame with
+    // its reflection for one instant before it passes the near plane.
+    if(interior>0. && interior<1.) strength*=smoothstep(.55,4.7,distanceToEye);
     opacity=strength;
   } else if(style==2 || metal>.2 || rough<.29 || (style==3 && wet>.05)){
     vec3 reflection=environment(point,R);

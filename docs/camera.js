@@ -107,6 +107,7 @@ export function sample(tour, frame, key = shotAt(tour, frame)) {
 export function handover(tour, frame) {
   const pose = sample(tour, frame);
   pose.cinematic = true;
+  pose.frame = frame;
   const e = effects(frame);
   // Move the optical zoom into the projection so a drag keeps its scale even
   // while the shutter and second view disappear. Preserve the full roll.
@@ -120,42 +121,51 @@ export function handover(tour, frame) {
 
 export function fly(angle) {
   const target = new T.Vector3(0, 20, 0);
-  return look(new T.Vector3(107 * Math.sin(angle), 57 + 9 * Math.sin(angle * 2),
-    -115 * Math.cos(angle)), target, 29, 'auto');
+  // Draw inside the St Pancras spire on the north-west arc. Its tip is
+  // 77 m high, above the orbit and the start of some preset approaches.
+  const radius = 1 - .19 * Math.exp(12 * (Math.cos(angle + .65) - 1));
+  return look(new T.Vector3(107 * radius * Math.sin(angle), 57 + 9 * Math.sin(angle * 2),
+    -115 * radius * Math.cos(angle)), target, 29, 'auto');
 }
 
 export const inside = key => ['office','gallery','void','foyer'].includes(key);
 const aerial = key => ['auto','sunrise','junction','reverse','roof'].includes(key);
 
-export function setCamera(camera, pose, aspect, original) {
-  const {eye, rotation, lens, key, shift} = pose;
-  camera.position.copy(eye);
-  camera.quaternion.copy(rotation);
+export function framing(pose, aspect, original, clearHeight=pose.clearHeight) {
+  const {lens, key, shift} = pose;
   // Open the vertical field on tall screens so the station fascia and the
   // clocktower are visible together with their foreground landmarks.
   const narrow = {tube:.66,walkway:.73,garden:.83,terrace:.85,auto:.88,office:.97};
   let denom = original ? ASPECT : clamp(aspect, narrow[key] || 1.14, 2.1);
   let shiftY = shift[1];
-  if (key === 'entrance' && !original && pose.clearHeight) {
+  if (key === 'entrance' && !original && clearHeight) {
     // At the saved lens, the parapet and threshold project 0.23 and 0.21
     // frame widths above and below the optical axis. Allow 9% sky above
     // the towers and 3% pavement between the doors and the scene selector.
     const roof = .23, doors = .21, sky = .09, pavement = .03;
-    const fit = (pose.clearHeight - sky - pavement) / (roof + doors);
+    const fit = (clearHeight - sky - pavement) / (roof + doors);
     denom = Math.min(fit, 2.06 * aspect, Math.max(1.33, aspect));
     shiftY += 1 - 2 * (sky + roof * fit);
   }
-  camera.fov = 2 * Math.atan(18 / lens / denom) * 180 / Math.PI;
+  return [2 * Math.atan(18 / lens / denom) * 180 / Math.PI,shift[0],shiftY];
+}
+
+export function setCamera(camera, pose, aspect, original) {
+  const {eye, rotation, key} = pose;
+  camera.position.copy(eye);
+  camera.quaternion.copy(rotation);
+  const [fov,shiftX,shiftY]=framing(pose,aspect,original);
+  camera.fov = fov;
   camera.aspect = aspect;
-  camera.near = inside(key) ? .04 : aerial(key) ? (eye.y > 60 ? 2.8 : .6) : .13;
+  camera.near = inside(key) || pose.room>0 ? .04 : aerial(key) ? (eye.y > 60 ? 2.8 : .6) : .13;
   // The nearest roof along this telephoto pass is over 190 m away.
   // Resolve the shallow window reveals in the distance. On takeover the
   // visitor can turn towards much closer objects, so keep the normal range.
   if (original && key === 'reverse') camera.near = 120;
   camera.far = 11200;
   camera.updateProjectionMatrix();
-  if (shift[0] || shiftY) {
-    camera.projectionMatrix.elements[8] -= shift[0];
+  if (shiftX || shiftY) {
+    camera.projectionMatrix.elements[8] -= shiftX;
     camera.projectionMatrix.elements[9] -= shiftY;
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   }
@@ -171,8 +181,8 @@ export class Orbit {
     this.origin = pose.eye.clone();
     this.baseLens = pose.lens;
     this.panOffset = new T.Vector3();
-    this.far = aerial(pose.key);
-    this.range = this.far ? 120 : clamp(clearance, .045, 8);
+    this.far = !pose.transit && aerial(pose.key);
+    this.range = pose.transit ? 0 : this.far ? 120 : clamp(clearance, .045, 8);
     this.radius = this.far ? (pose.key === 'roof' ? 29 : pose.distance || pose.eye.length() - 9)
                           : this.range * .39;
     this.forward = front.clone().applyQuaternion(pose.rotation);
