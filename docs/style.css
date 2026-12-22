@@ -124,14 +124,12 @@ progress{display:block;border:0;appearance:none;height:4px;width:100%;border-rad
 progress::-webkit-progress-bar{background:transparent}
 progress::-webkit-progress-value{background:white;transition:width .28s}
 progress::-moz-progress-bar{background:white}
-#viewer:is([data-ui="quiet"],[data-ui="minimal"]) :is(.edges,.identity,footer,.tools),
+#viewer:is([data-ui="quiet"],[data-ui="minimal"]) :is(.edges,.identity,footer,.tools,.attribution),
 #viewer[data-ui="quiet"] .actions,
 #viewer[data-ui="minimal"] :is(.picker,#about,#github){visibility:hidden;opacity:0}
 #viewer[data-ui="minimal"] .actions{pointer-events:none}
 #viewer[data-ui="minimal"] :is(#overlays,#full){pointer-events:auto}
-#viewer[data-ui="quiet"] .attribution{opacity:.9}
-#viewer.ident .attribution{visibility:hidden}
-header .identity,header .actions,.tools,footer,.edges{transition:opacity .24s,visibility .24s}
+header .identity,header .actions,.tools,footer,.edges,.attribution{transition:opacity .24s,visibility .24s}
 dialog{max-width:min(465px,94vw);max-height:88dvh;overscroll-behavior:contain;color:#14293d;background:#fbfcfe;padding:30px 32px;border:0;border-radius:21px;box-shadow:0 16px 70px #08162f44}
 dialog::backdrop{background:#07152680;backdrop-filter:blur(6px)}
 #dismiss{position:absolute;top:14px;right:14px;background:#e8eef4}

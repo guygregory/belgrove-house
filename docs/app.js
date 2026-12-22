@@ -142,7 +142,6 @@ function render() {
                 time:clock, scale:state.scale, paused:state.paused});
   const e=world.camera.matrixWorld.elements;
   $('needle').style.transform='rotate('+(NORTH-Math.atan2(-e[8],e[10]))+'rad)';
-  viewer.classList.toggle('ident', film && state.frame>=753);
   state.dirty=false;
 }
 function paint(now) {
@@ -471,7 +470,6 @@ function fail(error) {
   cancelAnimationFrame(raf);clearTimeout(quietTimer);
   state.mode='fallback'; state.ready=false;
   sound?.pause();sound?.stopTail();
-  viewer.classList.remove('ident');
   showStills();
 }
 
