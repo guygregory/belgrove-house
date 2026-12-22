@@ -27,7 +27,9 @@ The hotel has a single static draw group of 28,554 triangles at every quality se
 - Rendered 245 frames with 35 repeated quality selections over five screen sizes, including a resize during the closing title.
 - Checked normal AAC playback, Opus fallback, music retry, mute, volume, pause, resume, the help dialog and a simulated tab visibility change. Also tested the HTML audio fallback with Web Audio disabled in Edge.
 - Forced model and optional detail requests to fail, then retried them. With WebGL disabled, the six stills and help remained usable. Served the site at both the server root and a nested path.
-- Tested browser engines on Windows. The Windows Playwright WebKit port rendered the views but provided no Web Audio context and rejected even WAV playback. Native Safari, iOS and Android hardware were not tested.
+- Checked the opening and tour controls at 30 viewport sizes. Tested the main labels across 19 sizes against the actual opening image and a white 3D background, with text shadows disabled. The contrast targets were 4.5 to 1 for normal text and 3 to 1 for large text.
+- Verified the public download by cloning with Git LFS and opening the editable scene in Blender. All 48 linked paths resolved. Re-exported geometry, materials and camera samples matched the release inputs.
+- On Windows, Edge and Chrome played a full loop from the public site. Edge and Firefox also produced a measurable music signal that faded to silence after dragging. The Windows Playwright WebKit port rendered the views but provided no Web Audio context and rejected even WAV playback. Native Safari, iOS and Android hardware were not tested.
 
 ## Measurements
 

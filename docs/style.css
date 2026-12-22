@@ -21,7 +21,8 @@ canvas:focus-visible{outline:3px solid #7ccaff;outline-offset:-3px}
 .ready #poster{opacity:0;visibility:hidden;transition:visibility 0s .38s,opacity .38s}
 .fallback #poster{object-fit:contain}
 #dissolve{background:#071421;opacity:0;pointer-events:none}
-.edges{pointer-events:none;background:linear-gradient(180deg,#07121fee 0,#0815239e 9%,transparent 24%,transparent 68%,#07121f96 85%,#07121fed)}
+/* Hold the dark part of the gradient behind the location on short screens. */
+.edges{pointer-events:none;background:linear-gradient(180deg,#07121fee 0,#081523aa max(9%,calc(var(--space) + 57px)),transparent max(24%,calc(var(--space) + 125px)),transparent 68%,#07121f96 85%,#07121fed)}
 button,a,input{touch-action:manipulation}
 button,:where(#github){
   color:inherit;font:inherit;border:0;cursor:pointer;background:transparent;
@@ -73,8 +74,10 @@ nav button{display:flex;flex-direction:column;gap:8px;border-radius:10px;height:
   font-size:14px;font-weight:600;text-shadow:0 1px 5px #000c;line-height:1.4}
 nav img{display:block;width:clamp(83px,8.1vw,134px);aspect-ratio:1.69;object-fit:cover;box-shadow:0 2px 12px #0004,0 0 0 1px #ffffff75;border-radius:9px;filter:brightness(.89);transition:box-shadow .2s,filter .2s}
 nav button[aria-pressed=true] img{box-shadow:0 0 0 2px #101c29,0 0 0 4px white;filter:brightness(1.03)}
-#tip{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:12px;font-size:14px;
-  text-shadow:0 1px 3px #000,0 0 18px #131c2c;transition:opacity .4s;filter:drop-shadow(0 1px 3px #051120);font-weight:600}
+#tip{position:relative;width:max-content;margin-inline:auto;display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:12px;font-size:14px;
+  text-shadow:0 1px 3px #000,0 0 18px #131c2c;transition:opacity .4s;font-weight:600}
+#tip::before{content:"";position:absolute;inset:-5px -14px;z-index:-1;pointer-events:none;
+  background:#07152591;filter:blur(6px);border-radius:18px}
 #tip i{width:3px;height:3px;border-radius:50%;background:white}
 #tip svg{width:18px;height:18px}
 .playback,.media{display:grid;gap:8px;pointer-events:auto}
@@ -104,6 +107,8 @@ nav button[aria-pressed=true] img{box-shadow:0 0 0 2px #101c29,0 0 0 4px white;f
 .opening .actions .glass{background:#081a2e96}
 .opening .attribution{right:clamp(26px,5.7vw,110px);bottom:max(3vh,env(safe-area-inset-bottom));background:transparent}
 #intro{position:absolute;left:clamp(26px,5.7vw,110px);right:5%;bottom:clamp(46px,9vh,116px);z-index:2;pointer-events:none}
+#intro::before{content:"";position:absolute;z-index:-1;top:-82px;left:-120px;width:clamp(465px,32vw,536px);height:245px;
+  background:radial-gradient(ellipse,#03142573 18%,transparent 71%)}
 .location{gap:7px;font-size:clamp(16px,1.48vw,23px);font-weight:400;text-shadow:0 1px 7px #020e1a}
 .location svg{width:1.04em;height:1.04em;stroke-width:1.8}
 #intro h2{margin:.085em 0 .41em;font-size:clamp(52px,6.4vw,110px);font-weight:600;letter-spacing:-.036em;line-height:1.1;
@@ -260,6 +265,9 @@ small{display:block;padding-top:15px;border-top:1px solid #d5dce3;color:#435771;
   #viewer[data-mode="cinematic"] .tools .compass{margin:0}
   #viewer[data-mode="cinematic"] .zooms{display:flex}
   #viewer[data-mode="cinematic"] .zooms:after{width:1px;height:50%;left:50%;top:25%}
+}
+@media (max-height:420px) and (orientation:landscape){
+  #intro::before{background:radial-gradient(ellipse,#03142591 29%,transparent 71%)}
 }
 @media(max-height:370px){
   .tools .compass{display:none}
