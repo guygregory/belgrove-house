@@ -1,7 +1,7 @@
 import {Flight} from './swoop.js';
 import {World} from './scene.js';
 import {Soundtrack} from './soundtrack.js';
-import {Orbit, NORTH, fly, view, handover, clamp, effects} from './camera.js';
+import {Orbit, NORTH, fly, view, handover, clamp, effects, shotAt} from './camera.js';
 
 const $ = id => document.getElementById(id);
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -31,14 +31,17 @@ function loadProgress(value) {
   if (pct>88) $('loadLabel').textContent='Preparing the first view';
 }
 
+const takeoverSeconds = 3;
 const state = {
-  mode:'opening', frame:0, weather:null, currentView:null, flight:null, orbit:null, angle:-.45,
+  mode:'opening', frame:0, weather:null, fade:null, currentView:null, flight:null, orbit:null, angle:-.45,
   minimal:false, quality:-1, scale:1, dirty:true, paused:false, ready:false, blocked:false
 };
 let world, sound, raf=0, last=0, clock=0, restorePlayback=false, resumeFromGuide=false;
 let quietTimer=0, picker=null, level, lastChange=0;
 const costs=[];
 const cinematic = () => state.mode==='cinematic';
+// Null leaves the film's light cues enabled on replay.
+const activeWeather = () => state.weather ?? (cinematic() ? null : 'daylight');
 const automatic = () => state.mode==='auto' && !state.paused;
 const playing = () => cinematic() && !state.paused && !state.blocked;
 const ready = () => state.ready && state.mode!=='opening' && state.mode!=='fallback';
@@ -154,7 +157,7 @@ function render() {
   if (f) f.pose=f.sample(f.elapsed/f.duration,canvas.clientWidth/canvas.clientHeight,clearHeight);
   const pose=film?null:currentPose();
   if (pose?.key==='entrance') pose.clearHeight=clearHeight;
-  world.render({film, pose, frame:state.frame, weather:state.weather,
+  world.render({film, pose, frame:state.frame, weather:activeWeather(), fade:state.fade,
                 time:clock, scale:state.scale, paused:state.paused});
   const e=world.camera.matrixWorld.elements;
   $('needle').style.transform='rotate('+(NORTH-Math.atan2(-e[8],e[10]))+'rad)';
@@ -165,9 +168,17 @@ function paint(now) {
   if (!ready() || document.hidden) return;
   const dt=last ? now-last : 0;
   last=now;
-  const running=playing() || automatic() || !!state.flight;
+  const running=playing() || automatic() || !!state.flight || !!state.fade;
   if (!state.blocked && !state.paused) {
     clock+=Math.min(dt,120)/1000;
+    // Keep painting even after a single wheel tick or a drag on a paused shot.
+    const fade=state.fade;
+    if (fade) {
+      fade.elapsed+=dt;
+      const t=fade.elapsed/(takeoverSeconds*1000);
+      if (t>=1) state.fade=null;
+      else fade.weight=1-t*t*(3-2*t);
+    }
     if (state.flight) {
       // A skipped frame advances along the curve. The guide and hidden tabs
       // reset the clock separately so their elapsed time stays excluded.
@@ -185,8 +196,16 @@ function paint(now) {
   else last=0;
 }
 
-function leaveFilm() {
-  if (cinematic()) sound.pause(3);
+function leaveFilm(manual=false) {
+  if (cinematic()) {
+    sound.pause(takeoverSeconds);
+    const {frame,weather}=state;
+    state.fade={frame,key:shotAt(world.tour,frame),weather,elapsed:0,weight:1};
+    last=0;
+    // A direct takeover returns to Daylight. A preset keeps any weather
+    // explicitly chosen for the tour as it flies to the next camera.
+    if (manual && weather) setWeather(null);
+  }
   state.paused=false;
   state.blocked=false;
   restorePlayback=false;
@@ -196,6 +215,7 @@ function begin() {
   if (!state.ready) return;
   state.flight=null;
   leaveFilm();
+  state.fade=null;
   if (state.mode==='opening') reveal();
   state.orbit=null;
   state.mode='cinematic';
@@ -277,7 +297,7 @@ function takeCamera() {
     const pose=currentPose();
     state.orbit=new Orbit(pose,clearance(pose));
     state.flight=null;
-    leaveFilm();
+    leaveFilm(true);
   }
   state.currentView=null;
   state.mode='manual';
@@ -369,13 +389,18 @@ function keyboard(e) {
   }
   e.preventDefault();
 }
-function selectWeather(btn) {
-  state.weather=btn.dataset.light;
+function setWeather(weather) {
+  state.weather=weather;
+  const btn=document.querySelector('[data-light="'+(weather || 'daylight')+'"]');
   for (const b of all('[data-light]')) b.setAttribute('aria-pressed',String(b===btn));
   const name=btn.textContent.trim();
   $('mode').querySelector('span').textContent=name;
   $('mode').querySelector('use').setAttribute('href',btn.querySelector('use').getAttribute('href'));
   label($('mode'),'Weather, '+name);
+}
+function selectWeather(btn) {
+  state.fade=null;
+  setWeather(btn.dataset.light);
   closePicker(true);
   invalidate();
 }
@@ -505,7 +530,7 @@ export async function start() {
 // same browser entry point as a visitor. No telemetry leaves the page.
 export function status() {
   const pose=state.flight ? currentPose() : state.orbit?.pose;
-  return {mode:state.mode, frame:state.frame, view:state.currentView, weather:state.weather,
+  return {mode:state.mode, frame:state.frame, view:state.currentView, weather:activeWeather(),
           flight:state.flight ? state.flight.elapsed/state.flight.duration : null,
           ready:state.ready, paused:state.paused, audio:sound?.time, elapsed:sound?.elapsed,
           muted:sound?.muted, audioRunning:!!sound?.live, fading:!!sound?.tail, format:sound?.format,

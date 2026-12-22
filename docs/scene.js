@@ -181,6 +181,8 @@ function uniformSet(art, day, night, probe, palette, tiles) {
     sunshine:V(sun.clone()), wet:V(0), gold:V(0), dawn:V(0), interior:V(0),
     grade:V(1), quality:V(1), hour:V(0), gridReveal:V(45),
     shadeMatrix:V(new T.Matrix4()), shade:V(null), shadowStep:V(0),
+    warmSun:V(new T.Vector4(0,0,0,0)), warmSky:V(new T.Vector2()),
+    warmMatrix:V(new T.Matrix4()), warmShade:V(null), warmStep:V(0),
     irradiance:V(null), fieldMin:V(new T.Vector3()), fieldInv:V(new T.Vector3()), zone:V(0),
     finishes:V(palette), albedo:V(tiles), relief:V(dummy), hasNormals:V(false)
   };
@@ -262,7 +264,7 @@ export class World {
       pivot:V(new T.Vector2(.5,.5)), pixel:V(new T.Vector2()), title:V(new T.Vector4()),
       printArt:V(new T.Vector4()), blend:V(0), curtain:V(1), cutFrame:V(0),
       curve:V(grade.map), colourRow:V(0), depth:V(null), shutter:V(0), prevClip:V(new T.Matrix4()),
-      filterRGB:V(new T.Vector3(1,1,1)), black:V(false), film:V(false), samples:V(11)
+      filterRGB:V(new T.Vector3(1,1,1)), black:V(false), filmWeight:V(0), samples:V(11)
     };
     const quad = new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
       uniforms:this.filters, vertexShader:S.screenVertex, fragmentShader:S.finishFragment,
@@ -529,45 +531,77 @@ export class World {
     }
   }
 
-  light(key, frame, film, weather, retain=false, room=+inside(key)) {
-    const cue = (film || retain) && !weather;
-    const dawn = cue && key==='sunrise';
-    const golden = weather==='golden' || (cue && (key==='junction'||key==='sunrise'));
-    const wet = weather==='rain';
+  light(key, frame, film, weather, fade, room=+inside(key)) {
+    // A flight can already be in a different room while the previous
+    // shot's colour and sky are still fading. Keep its light cue separate.
+    const shot = fade ? fade.key : key;
+    const source = fade ? fade.weather : weather;
+    const cue = (film || !!fade) && !source;
+    const dawn = cue && shot==='sunrise';
+    const golden = source==='golden' || dawn || (cue && shot==='junction');
+    const warmth = golden ? dawn ? .87 : .75 : 0;
     const direction = dawn ? dawnSun : golden ? lowSun : sun;
+    const weight = fade && (!weather || weather==='daylight') ? fade.weight : 1;
+    const exposure = dawn ? .57 : cue && shot==='junction' ? .92 : cue && shot==='reverse' ? .84 : cue && inside(shot) ? .96 : 1.04;
     const u = this.uniforms;
-    u.wet.value = +wet;
-    u.gold.value = golden ? dawn ? .87 : .75 : 0;
-    u.dawn.value = +dawn;
-    u.sunshine.value.copy(direction);
+    u.wet.value = source==='rain' ? weight : 0;
+    u.gold.value = warmth * weight;
+    u.dawn.value = +dawn * weight;
+    u.grade.value = T.MathUtils.lerp(1.04,exposure,weight);
     u.interior.value = room;
     const field = this.fields[key] ?? this.fields[room>0 ? 'office' : 'west'];
     u.irradiance.value = field.map;
     u.fieldMin.value.copy(field.min);
     u.fieldInv.value.copy(field.inv);
     u.zone.value = key==='void'?2:key==='foyer'?3:room>0?1:0;
-    u.grade.value = dawn ? .57 : cue && key==='junction' ? .92 : cue && key==='reverse' ? .84 : cue && inside(key) ? .96 : 1.04;
     u.gridReveal.value = !film || frame<501 || frame>=539 ? 45 : ramp(frame,[501,-10,513,-2.7,517,1.257,520,3.064,524,4.89,527,7.041,530,10.78,532,16.833,534,27.3,536,39.8,539,43]);
-    this.shadow(direction, wet ? 'rain' : dawn ? 'dawn' : golden ? 'golden' : 'day');
+    // Keep the outgoing shadow map only while the two sun directions
+    // overlap. The daylight map is built once, even if the camera moves.
+    const sky = dawn ? 'dawn' : golden ? 'golden' : 'day';
+    if (golden && weight<1) {
+      if (!this.warmMap) {
+        this.shadow(direction,sky);
+        this.warmMap=this.shadowMap;
+        u.warmShade.value=this.warmMap.depthTexture;
+        u.warmMatrix.value.copy(u.shadeMatrix.value);
+        u.warmStep.value=u.shadowStep.value;
+        this.shadowMap=null;
+        this.shadowKey='';
+      }
+      u.warmSun.value.set(direction.x,direction.y,direction.z,weight);
+      u.warmSky.value.set(warmth,+dawn);
+      u.sunshine.value.copy(sun);
+      this.shadow(sun,'day');
+    } else {
+      if (this.warmMap) {
+        this.warmMap.dispose();
+        this.warmMap=null;
+        u.warmShade.value=null;
+      }
+      u.warmSun.value.w=0;
+      u.sunshine.value.copy(direction);
+      this.shadow(direction, u.wet.value===1 ? 'rain' : sky);
+    }
   }
 
-  draw(pose, frame, film, weather, buffer, time) {
+  draw(pose, frame, film, weather, buffer, time, fade) {
     setCamera(this.camera,pose,this.aspect,film);
     this.sky.position.copy(pose.eye);
-    this.light(pose.set || pose.key,frame,film,weather,pose.cinematic,pose.room);
+    this.light(pose.set || pose.key,frame,film,weather,fade,pose.room);
     this.visibility(pose,frame,film);
-    this.rain.update(time,this.quality,weather==='rain',this.camera.near);
+    this.rain.update(time,this.quality,this.uniforms.wet.value,this.camera.near);
     this.renderer.setRenderTarget(buffer);
     this.renderer.render(this.scene,this.camera);
   }
 
-  render({film, frame, pose, weather, time, scale = 1, paused = false}) {
+  render({film, frame, pose, weather, time, scale = 1, paused = false, fade = null}) {
     const renderer = this.renderer;
     renderer.info.reset();
     const effect = effects(film ? frame : 0);
     const key = film ? shotAt(this.tour,frame) : pose.key;
-    // Keep the shot's lighting and grade on takeover. Only the film uses a 16:9 viewport.
-    const filmLook = film || !!pose?.cinematic;
+    const filmWeight = film ? 1 : fade?.weight ?? 0;
+    const shot = fade ? fade.key : key;
+    const graded = filmWeight>0 && !(fade ? fade.weather : weather);
     if (!film || paused || !(effect.first || (frame>=496 && frame<511) || (frame>=728 && frame<753))) this.updateTier();
     this.resize(film,scale);
     let [a,b] = this.buffers;
@@ -589,7 +623,7 @@ export class World {
     const blend = incoming ? 0 : effect.mix;
     if (!effect.black) {
       const primary = incoming ? effect.second : effect.first || key;
-      this.draw(film ? sample(this.tour,frame,primary) : pose,frame,film,weather,a,time);
+      this.draw(film ? sample(this.tour,frame,primary) : pose,frame,film,weather,a,time,fade);
       if (blend > 0) this.draw(sample(this.tour,frame,effect.second),frame,film,weather,b,time);
     }
     const v = this.filters;
@@ -605,34 +639,36 @@ export class World {
         .multiply(this.camera.matrixWorld).multiply(this.camera.projectionMatrixInverse);
       v.shutter.value=key==='terrace'?.41:key==='roof'?.52:.34;
     }
-    v.colourRow.value=!filmLook || weather ? 0 : effect.first
-      ? T.MathUtils.lerp(this.rows[effect.first],this.rows[effect.second],effect.mix)
-      : this.rows[key];
+    const grade = fade ? effects(fade.frame) : effect;
+    v.colourRow.value=!graded ? 0 : grade.first
+      ? T.MathUtils.lerp(this.rows[grade.first],this.rows[grade.second],grade.mix)
+      : this.rows[shot];
     v.b.value=blend>0 ? b.texture : a.texture;
     v.zoomA.value.set(...(incoming ? effect.b : effect.a));
     v.zoomB.value.set(...effect.b);
     v.pivot.value.set(effect.center[0]/1280,1-effect.center[1]/720);
     v.blend.value=blend;
     v.black.value=effect.black;
-    v.film.value=filmLook;
+    v.filmWeight.value=filmWeight;
     v.samples.value=[7,13,23,37][this.quality];
-    v.cutFrame.value=film ? frame : filmLook && inside(key) ? 301 : 0;
+    // Preserve window bloom and the dawn glow without replaying a cut or title.
+    v.cutFrame.value=film ? frame : inside(shot) ? 301 : shot==='sunrise' ? 0 : 56;
     v.curtain.value=film ? ramp(frame,[740,1,745,.86,747,.50,749,.255,752,.035,753,0]) : 1;
     if (effect.logo) {
       const {x,width,word,clip,alpha,blur,boost}=effect.logo;
       v.title.value.set(x,width,word,clip);
       v.printArt.value.set(alpha,blur,boost,0);
     } else v.printArt.value.set(0,0,0,0);
-    const colour = !filmLook || weather ? [1,1,1] :
-        key==='sunrise' ? [.88,.92,.78] : key==='junction' ? [1.03,1.015,.91] :
-        key==='reverse' ? [.98,1.02,1.] : key==='office' ? [.98,1.015,.99] :
-        ['void','foyer'].includes(key) ? [1.035,.968,1.10] : [1.01,1,.99];
+    const colour = !graded ? [1,1,1] :
+        shot==='sunrise' ? [.88,.92,.78] : shot==='junction' ? [1.03,1.015,.91] :
+        shot==='reverse' ? [.98,1.02,1.] : shot==='office' ? [.98,1.015,.99] :
+        ['void','foyer'].includes(shot) ? [1.035,.968,1.10] : [1.01,1,.99];
     v.filterRGB.value.set(...colour);
     renderer.setRenderTarget(null);
     renderer.setViewport(...this.rect);
     renderer.render(this.post,this.postCamera);
     if (this.compileError) throw new Error(this.compileError);
     this.metrics={triangles:renderer.info.render.triangles,calls:renderer.info.render.calls,
-      resolution:[a.width,a.height], tier:this.quality, key};
+      resolution:[a.width,a.height], tier:this.quality, key, filmWeight};
   }
 }

@@ -10,6 +10,8 @@ Mouse and emulated touch each took control at 22 points in the film. The checks 
 
 Checked takeover on a 390 × 844 touch viewport and at 1441 × 901 and 1561 × 641 on desktop. Rotating or resizing the browser kept the 3D view edge to edge. Returning to Cinematic restored the original 16:9 frame.
 
+Compared 24 camera and weather combinations before, during and after the three-second fade. Each final image matched a fresh Daylight render from the same pose at 16:9, including the office, terrace, sunrise, Rain and Golden Hour. Checked manual takeover during playback and pause, changing weather mid-fade and restarting before the transition finished.
+
 The hotel has a single static draw group of 28,554 triangles at every quality setting. All 17,792 distinct source positions were accounted for in the compressed geometry. Projecting those vertices through all 151 poses from 23 to 29 seconds gave a maximum quantisation difference below 0.001 pixel at 1280 × 720. This measures geometry rounding. It cannot measure differences in shading or motion blur.
 
 | Time | Web frame | Foreground check |

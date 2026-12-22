@@ -17,13 +17,13 @@ export function rainfall(shelter) {
   }
   geometry.setAttribute('position',new T.BufferAttribute(position,3));
   geometry.setAttribute('speed',new T.BufferAttribute(speed,1));
-  const uniforms = {shelter:{value:shelter}, seconds:{value:0}, lengthScale:{value:1}, foreground:{value:false}};
+  const uniforms = {shelter:{value:shelter}, seconds:{value:0}, intensity:{value:0}, lengthScale:{value:1}, foreground:{value:false}};
   const object = new T.LineSegments(geometry,new T.ShaderMaterial({
     uniforms, transparent:true, depthWrite:false,
     vertexShader:`
       attribute float speed;
       uniform sampler2D shelter;
-      uniform float seconds,lengthScale;
+      uniform float seconds,lengthScale,intensity;
       uniform bool foreground;
       varying float visibility;
       void main() {
@@ -37,7 +37,7 @@ export function rainfall(shelter) {
         if(abs(p.x)<17.8&&p.z<43.&&p.z>-39.4) roof=max(roof,18.99);
         float dist=length(offset);
         visibility=step(roof+.05,p.y)*smoothstep(1.5,4.,dist)*(1.-smoothstep(13.,26.,dist));
-        visibility*=speed>.0?.36:.064;
+        visibility*=intensity*(speed>.0?.36:.064);
         if(speed<0.) p-=motion*.066*lengthScale;
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
         // On the long-lens pass all drops are closer than the nearest roof.
@@ -52,9 +52,10 @@ export function rainfall(shelter) {
   object.frustumCulled = false;
   object.renderOrder = 1;
   object.visible = false;
-  return {object, update(time, tier, raining, near) {
-    object.visible = raining;
-    if (!raining) return;
+  return {object, update(time, tier, intensity, near) {
+    object.visible = intensity>0;
+    if (!object.visible) return;
+    uniforms.intensity.value = intensity;
     uniforms.foreground.value = near > 26;
     uniforms.seconds.value = time;
     uniforms.lengthScale.value = [.82,.9,1,1.1][tier];

@@ -55,28 +55,37 @@ export function palette(materials, tiles) {
 export const common = `
 uniform sampler2D skyDay, skyEvening, probe;
 uniform vec3 sunshine;
+uniform vec4 warmSun;
+uniform vec2 warmSky;
 uniform float wet, gold, dawn, interior, grade, hour;
 uniform int quality;
 const float PI2 = 6.28318530718;
 vec2 sphereUV(vec3 r) {
   return vec2(atan(r.z, r.x)/PI2+.5, acos(clamp(r.y,-1.,1.))/(PI2*.5));
 }
-vec3 atmosphere(vec3 r) {
+vec3 skyAt(vec3 r, vec3 direction, float warmth, float sunrise) {
   vec2 uv = sphereUV(r);
   float alt = clamp(2.*uv.y,.002,.998);
-  float angle = atan(sunshine.z, sunshine.x)/PI2+.5;
+  float angle = atan(direction.z, direction.x)/PI2+.5;
   vec3 c = texture2D(skyDay, vec2(uv.x+.594-angle,alt)).rgb;
   vec3 evening = texture2D(skyEvening,vec2(uv.x+.591-angle,alt)).rgb;
-  float s = max(dot(r,sunshine), 0.);
-  vec3 light = mix(vec3(.77,.87,.94), vec3(1.,.83,.61),gold);
-  c = mix(c, mix(evening, c*vec3(1.07,.93,.79),.32),gold);
+  float s = max(dot(r,direction), 0.);
+  vec3 light = mix(vec3(.77,.87,.94), vec3(1.,.83,.61),warmth);
+  c = mix(c, mix(evening, c*vec3(1.07,.93,.79),.32),warmth);
   c = mix(light, c, smoothstep(-.13,.22,r.y));
   c = mix(c, vec3(.45,.53,.62) * (.76 + c*.36), wet);
-  c += (1.-wet) * (pow(s,27.)*.085 + pow(s,350.)*.33 + pow(s,3000.)*.9) * mix(vec3(1.,.99,.87),vec3(1.,.76,.40), gold);
-  c = mix(c, c*vec3(.86,.86,.79),dawn*.7);
-  c = mix(c, vec3(.24,.53,.69)*.78 + vec3(.22,.13,.08)*c, (1.-gold)*(1.-wet)*.57);
+  c += (1.-wet) * (pow(s,27.)*.085 + pow(s,350.)*.33 + pow(s,3000.)*.9) * mix(vec3(1.,.99,.87),vec3(1.,.76,.40), warmth);
+  c = mix(c, c*vec3(.86,.86,.79),sunrise*.7);
+  c = mix(c, vec3(.24,.53,.69)*.78 + vec3(.22,.13,.08)*c, (1.-warmth)*(1.-wet)*.57);
   c = mix(c,vec3(1.0,1.,.88),interior*.79);
   return c;
+}
+vec3 atmosphere(vec3 r) {
+  // Keep both cloud maps stationary while fading the sky and its reflections.
+  bool fading=warmSun.w>0.;
+  vec3 sky=skyAt(r,sunshine,fading ? 0. : gold,fading ? 0. : dawn);
+  if(fading) sky=mix(sky,skyAt(r,warmSun.xyz,warmSky.x,warmSky.y),warmSun.w);
+  return sky;
 }
 vec3 environment(vec3 p, vec3 ray) {
   vec3 reflected = atmosphere(ray);
@@ -145,7 +154,9 @@ void main() {
 export const buildingFragment = common + `
 precision highp sampler2DArray;
 uniform highp sampler2DArray albedo, relief;
-uniform sampler2D shade, artwork;
+uniform sampler2D shade, artwork, warmShade;
+uniform mat4 warmMatrix;
+uniform float warmStep;
 uniform float shadowStep, gridReveal;
 uniform bool hasNormals;
 uniform highp sampler3D irradiance;
@@ -156,24 +167,23 @@ varying vec2 vTile;
 varying float ambient;
 flat varying vec4 tint, response, pattern;
 
-float visibility(float direct) {
-  vec3 c=shadowPos;
+float visibility(float direct, vec3 c, sampler2D map, float texel) {
   if(direct<=0. || wet>.995) return 0.;
   float falloff = max(abs(c.x-.5),abs(c.y-.5));
-  if(shadowStep==0. || falloff>.5 || c.z<=.0 || c.z>=1.) return .88;
-  float z=c.z-(.000053+shadowStep*.54*(1.-direct)/max(.25,direct));
+  if(texel==0. || falloff>.5 || c.z<=.0 || c.z>=1.) return .88;
+  float z=c.z-(.000053+texel*.54*(1.-direct)/max(.25,direct));
   float light;
   if(quality<1) {
-    light=step(z,texture2D(shade,c.xy).r);
+    light=step(z,texture2D(map,c.xy).r);
   } else {
-    vec2 st=c.xy/shadowStep-.5;
-    vec2 origin=(floor(st)+.5)*shadowStep;
+    vec2 st=c.xy/texel-.5;
+    vec2 origin=(floor(st)+.5)*texel;
     vec2 f=fract(st);
-    vec2 d=vec2(shadowStep,0.);
-    float s1=step(z,texture2D(shade,origin).r);
-    float s2=step(z,texture2D(shade,origin+d.xy).r);
-    float s3=step(z,texture2D(shade,origin+d.yx).r);
-    float s4=step(z,texture2D(shade,origin+d.xx).r);
+    vec2 d=vec2(texel,0.);
+    float s1=step(z,texture2D(map,origin).r);
+    float s2=step(z,texture2D(map,origin+d.xy).r);
+    float s3=step(z,texture2D(map,origin+d.yx).r);
+    float s4=step(z,texture2D(map,origin+d.xx).r);
     light=mix(mix(s1,s2,f.x),mix(s3,s4,f.x),f.y);
   }
   return mix(light,.88,smoothstep(.43,.5,falloff));
@@ -284,7 +294,7 @@ void main() {
   float NoV=clamp(dot(V,n),.0,1.);
   float fresnel=pow(1.-NoV,4.);
   float NoL=max(dot(n,sunshine),0.);
-  float sun=visibility(NoL);
+  float sun=visibility(NoL,shadowPos,shade,shadowStep);
   float openness=.56 + .44 * max(n.y,0.) - .27 * max(-n.y,0.);
   float obstruction=mix(.13,1.,ao*ao);
   if(foliage) {
@@ -298,7 +308,16 @@ void main() {
   ambientColor=mix(ambientColor,vec3(.49,.59,.67),wet);
   vec3 ambientLight=(.23+openness*.77)*ambientColor*obstruction*interiorLight;
   vec3 lamp=mix(vec3(1.45,1.29,1.04),vec3(1.93,1.17,.52),gold);
-  vec3 directLight=lamp*NoL*sun*(1.-wet);
+  float incidenceSun=NoL*sun;
+  float warmLight=0.;
+  if(warmSun.w>0.) {
+    vec3 c=(warmMatrix*vec4(point,1.)).xyz*.5+.5;
+    float d=dot(n,warmSun.xyz);
+    warmLight=visibility(d,c,warmShade,warmStep);
+    float facing=foliage ? .46+.48*abs(d) : max(d,0.);
+    incidenceSun=mix(incidenceSun,facing*warmLight,warmSun.w);
+  }
+  vec3 directLight=lamp*incidenceSun*(1.-wet);
   vec3 indirect=vec3(.041,.038,.034)*(.41+.59*obstruction);
   vec3 lit=base*(ambientLight*weather+directLight+indirect);
   // The empty lower floors get diffuse daylight through the outer glazing.
@@ -351,7 +370,7 @@ void main() {
     float windowSide=zone==1?smoothstep(34.,40.,-point.z):smoothstep(37.,44.,point.z);
     float windowFace=smoothstep(14.,18.,abs(point.x));
     float portal=max(windowSide,windowFace);
-    indirectRoom+=vec3(.88,.72,.47)*sun*NoL*max(.08,portal)*.64;
+    indirectRoom+=vec3(.88,.72,.47)*incidenceSun*max(.08,portal)*(1.-wet)*.64;
     indirectRoom+=base*emission*.28;
     // Let the eye adapt through the opening as the camera crosses a pane.
     vec3 room=mix(portals,indirectRoom,internal);
@@ -400,7 +419,10 @@ void main() {
     if(style==3)amount=max(amount,wet*(.09+.48*fresnel)*max(n.y,0.));
     float polish=1.-smoothstep(0.,.85,rough);
     lit=mix(lit,reflection*reflection*(style==2?.62:.86)*(.47+.53*obstruction),amount*interiorLight);
-    lit+=lamp*pow(max(0.,dot(R,sunshine)),mix(9.,175.,polish))*sun*polish*.71;
+    float power=mix(9.,175.,polish);
+    float specular=pow(max(0.,dot(R,sunshine)),power)*sun;
+    if(warmSun.w>0.) specular=mix(specular,pow(max(0.,dot(R,warmSun.xyz)),power)*warmLight,warmSun.w);
+    lit+=lamp*specular*polish*.71*(1.-wet);
   }
   // The pavement under the train shed is in the broad shadow of the
   // station. Its curved edge follows the north-west side of the square.
@@ -418,7 +440,7 @@ void main() {
   // Silhouettes remain darker than the sky beyond the railway.
   air=mix(air,vec3(.40,.42,.40),dawn*.84);
   air=mix(air,vec3(.45,.56,.63),smoothstep(360.,2300.,distanceToEye)*(1.-gold)*(1.-wet)*.64);
-  float glow=pow(max(dot(-V,sunshine),0.),6.)*gold;
+  float glow=pow(max(dot(-V,warmSun.w>0. ? warmSun.xyz : sunshine),0.),6.)*gold;
   c=mix(c,air,min(.96,fog+glow*.084));
   c+=vec3(1.,.69,.35)*glow*.08;
   gl_FragColor=vec4(c,opacity);
@@ -438,7 +460,8 @@ uniform vec2 zoomA,zoomB,pivot,pixel;
 uniform vec4 title,printArt;
 uniform float blend,curtain,cutFrame;
 uniform vec3 filterRGB;
-uniform bool black,film;
+uniform bool black;
+uniform float filmWeight;
 uniform int samples;
 varying vec2 p;
 
@@ -452,10 +475,10 @@ vec3 develop(sampler2D image,vec2 lens) {
       vec3 z=textureLod(image,p-dy,0.).rgb,w=textureLod(image,p+dy,0.).rgb;
       float edge=clamp(length(x-y)+length(z-w)-.065,.0,.62);
       c=mix(c,(x+y+z+w)*.25,edge*.61);
-      if(film) {
+      if(filmWeight>0.) {
         vec3 light=textureLod(image,p+dx*4.,0.).rgb+textureLod(image,p-dx*4.,0.).rgb+
                    textureLod(image,p+dy*4.,0.).rgb+textureLod(image,p-dy*4.,0.).rgb;
-        c+=max(vec3(.0),light*.25-.78)*.17;
+        c+=max(vec3(.0),light*.25-.78)*.17*filmWeight;
       }
     }
     if (shutter>0.) {
@@ -503,7 +526,8 @@ void main() {
   if(!black) {
     if(blend<1.)c=develop(a,zoomA);
     if(blend>0.)c=mix(c,develop(b,zoomB),blend);
-    if(film) {
+    if(filmWeight>0.) {
+      vec3 original=c;
       float vig=dot(p-.5,p-.5);
       c=c*filterRGB*(1.-vig*.59);
       c=mix(c,vec3(dot(c,vec3(.21,.71,.08))),.035);
@@ -540,7 +564,7 @@ void main() {
       }
       if(cutFrame>496. && cutFrame<501.)c*=1.-.65*smoothstep(497.,501.,cutFrame);
       if(cutFrame>=501. && cutFrame<505.)c*=.48+.52*smoothstep(500.,505.,cutFrame);
-      c*=curtain;
+      c=mix(original,c*curtain,filmWeight);
     }
   }
   if(printArt.x>.0) {

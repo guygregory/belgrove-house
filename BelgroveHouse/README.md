@@ -32,6 +32,8 @@ Each animated camera carries `web_shot`, `web_in` and `web_out` properties. Edit
 
 The browser converts (x, y, z) to (x, z, −y) and writes rotations in XYZW order. Cinematic keeps its 16:9 composition during playback and pause. Taking control transfers the shot’s optical zoom and lens shift to a camera that fills the browser. On narrow screens, the vertical field of view widens up to 92° before zoom. Shots that already exceed 92° keep their original field of view.
 
+A direct takeover blends the active shot into Daylight for three seconds alongside the music fade. The renderer keeps the camera live, blends the two skies and samples both shadow maps when the sun direction changes. It releases the outgoing map when the fade ends. Selecting weather or restarting Cinematic cancels the transition.
+
 **Entrance** looks across Euston Road from the opening of the guided tour *A visit before the fit-out* (frame 151, counting from zero at 30 fps). The saved camera has a 66° vertical field of view at 16:9. The browser adjusts the framing to keep the roof in view and the doors above the scene controls.
 
 **Rooftop** looks north over the solar array and plant towards King’s Cross station. It uses the camera from frame 1907 of the same guided tour with a 52° vertical field of view at 16:9. On narrow screens the view widens to show both banks of panels. The rooftop preset is independent of the film’s roof and terrace shots.

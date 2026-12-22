@@ -8,7 +8,7 @@ This interactive reconstruction follows the cameras of the Belgrove House sizzle
 
 ## Take the camera
 
-**Play cinematic** starts a continuous 33.92-second loop. Drag, pan, zoom or select a view at any time to take control. The 3D view fills the browser as soon as you take control, and the music fades over three seconds. **Pause** holds a shot. **Resume** continues from there. After exploring, **Cinematic** starts again from the beginning.
+**Play cinematic** starts a continuous 33.92-second loop. Drag, pan or zoom to take control at any point. The view fills the browser immediately. Over three seconds, the lighting and weather fade into **Daylight** as the music fades out. **Pause** holds a shot. **Resume** continues from there. After exploring, **Cinematic** starts again from the beginning.
 
 | Control | Mouse or touch | Keyboard |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ Select a thumbnail or press **1–6** to fly between views. The Office routes pa
 
 **Auto orbit** circles the building. Stop it to keep the current angle. The compass faces true north. Near glass, stairs or railings, the camera orbits locally and uses optical zoom. The camera button saves the current view as a PNG.
 
-The film follows its own lighting cues until you choose **Daylight**, **Rain** or **Golden Hour**. Your selection follows you between cameras. The sliders offer **Auto**, **Low**, **Medium**, **High** and **Ultra** quality. Use Low to reduce GPU load or a higher level to inspect planting, shadows and surface detail.
+The film follows its own lighting cues until you choose **Daylight**, **Rain** or **Golden Hour**. Saved views and Auto orbit keep your chosen weather. Taking manual control directly from Cinematic returns you to Daylight. You can select another weather setting at any point during the fade. The sliders offer **Auto**, **Low**, **Medium**, **High** and **Ultra** quality. Use Low to reduce GPU load or a higher level to inspect planting, shadows and surface detail.
 
 | 1 · Entrance | 2 · Tube | 3 · West walkway |
 | --- | --- | --- |

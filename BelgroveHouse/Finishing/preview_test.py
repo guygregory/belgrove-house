@@ -74,8 +74,20 @@ def verify(page, base, loops):
     }""", timeout=3000)
     assert page.evaluate("['office','void'].includes(readTour().render.key)")
     assert credit.is_visible()
+    page.wait_for_function('() => readTour().render.filmWeight < .95 && readTour().render.filmWeight > 0')
     page.locator('#cinematic').click()
     page.wait_for_function('() => readTour().audioRunning && !readTour().fading && readTour().frame < 28')
+    page.wait_for_function('() => readTour().render.filmWeight === 1')
+    page.locator('#cinematic').click()
+    page.wait_for_function('() => readTour().paused')
+    page.keyboard.press('ArrowRight')
+    page.wait_for_function('() => readTour().render.filmWeight < .75 && readTour().render.filmWeight > .25')
+    page.wait_for_function('() => readTour().render.filmWeight === 0', timeout=5000)
+    assert page.evaluate("readTour().mode === 'manual' && readTour().weather === 'daylight'")
+    assert page.locator('[data-light=daylight]').get_attribute('aria-pressed') == 'true'
+    print('Daylight fade, replay during a fade and takeover from pause passed')
+    page.locator('#cinematic').click()
+    page.wait_for_function("() => readTour().audioRunning && readTour().render.filmWeight === 1")
     page.locator('#mode').click()
     page.locator('[data-light=rain]').click()
     for view in ('tube', 'office'):
@@ -184,6 +196,24 @@ def verify_cinematic_frames(page, base):
         }
     }""", model)
     print('Full viewport and smooth departure passed in portrait, landscape and 16:9')
+    page.evaluate("""async ({world}) => {
+        const {handover} = await import('./camera.js');
+        for (const [frame, weather] of [[30,null], [70,null], [270,null], [598,'rain'], [598,'golden']]) {
+            const pose = handover(world.tour,frame);
+            function draw(weight) {
+                const fade = weight ? {frame, key:pose.key, weather, weight} : null;
+                world.render({film:false, frame, pose, weather:'daylight', fade, time:1});
+                return world.canvas.toDataURL();
+            }
+            const start = draw(1), middle = draw(.5), end = draw(0);
+            if (start === middle || middle === end || start === end) throw Error('Missing fade at ' + frame);
+            if (world.warmMap || world.rain.object.visible) throw Error('Weather was retained at ' + frame);
+            // At 16:9 the same pose without film metadata is a reference Daylight view.
+            pose.cinematic = false;
+            if (end !== draw(0)) throw Error('Daylight mismatch at ' + frame);
+        }
+    }""", model)
+    print('Sky, shadows, interior grading and rain resolve to Daylight')
     glass = page.evaluate("""async ({world, view}) => {
         const {PANE} = await import('./shaders.js');
         const table = world.uniforms.finishes.value;
