@@ -20,6 +20,12 @@ canvas:focus-visible{outline:3px solid #7ccaff;outline-offset:-3px}
 #poster{object-fit:cover;pointer-events:none;transition:opacity .38s}
 .ready #poster{opacity:0;visibility:hidden;transition:visibility 0s .38s,opacity .38s}
 .fallback #poster{object-fit:contain}
+/* Leave the doors above the retry notice and crop only the sides on phones. */
+.fallback #poster[src$="entrance-still.webp"]{
+  --controls:calc(var(--bottom) + max(60px,180px - 9vh));
+  bottom:var(--controls);margin:auto;width:auto;max-width:100%;
+  height:min(120vw,100% - var(--controls));object-fit:cover
+}
 #dissolve{background:#071421;opacity:0;pointer-events:none}
 /* Hold the dark part of the gradient behind the location on short screens. */
 .edges{pointer-events:none;background:linear-gradient(180deg,#07121fee 0,#081523aa max(9%,calc(var(--space) + 57px)),transparent max(24%,calc(var(--space) + 125px)),transparent 68%,#07121f96 85%,#07121fed)}

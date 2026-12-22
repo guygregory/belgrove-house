@@ -8,6 +8,7 @@ const viewer = $('viewer'), canvas = $('world'), guide = $('guide');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const names = ['Low','Medium','High','Ultra'];
 const views = all('[data-view]');
+const bookmarks = viewer.querySelector('.bookmarks');
 const pointers = new Map();
 
 function label(node, caption, icon, pressed) {
@@ -138,6 +139,11 @@ function observe(dt, now) {
 function render() {
   const film=cinematic();
   const pose=state.mode==='auto'?fly(state.angle):state.orbit?.pose;
+  if (pose?.key==='entrance' && state.dirty) {
+    // The strip keeps its layout when hidden, so toggling the controls
+    // never moves the entrance or changes the visitor's zoom.
+    pose.clearHeight=clamp(bookmarks.getBoundingClientRect().top / canvas.clientHeight, .58, .9);
+  }
   world.render({film, pose, frame:state.frame, weather:state.weather,
                 time:clock, scale:state.scale, paused:state.paused});
   const e=world.camera.matrixWorld.elements;

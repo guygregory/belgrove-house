@@ -27,7 +27,7 @@ The film follows its own lighting cues until you choose **Daylight**, **Rain** o
 
 | 1 · Main entrance | 2 · Underground entrance | 3 · West walkway |
 | --- | --- | --- |
-| ![Main doors beneath the atrium](docs/assets/entrance.webp) | ![Station sign and roundel](docs/assets/tube.webp) | ![St Pancras clocktower](docs/assets/walkway.webp) |
+| ![Full façade and main entrance from across Euston Road](docs/assets/entrance.webp) | ![Station sign and roundel](docs/assets/tube.webp) | ![St Pancras clocktower](docs/assets/walkway.webp) |
 | **4 · Terrace** | **5 · South garden** | **6 · Office interior** |
 | ![Covered colonnade](docs/assets/terrace.webp) | ![Planting between brick towers](docs/assets/garden.webp) | ![Vacant office floor](docs/assets/office.webp) |
 

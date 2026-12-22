@@ -32,6 +32,8 @@ Each animated camera carries `web_shot`, `web_in` and `web_out` properties. Edit
 
 The browser converts (x, y, z) to (x, z, −y) and writes rotations in XYZW order. A film takeover transfers the selected optical zoom into the camera lens and lens shift. The same 16:9 frame stays visible while orbiting that shot. The six views adapt to the screen shape.
 
+**Entrance** looks across Euston Road from the opening of the guided tour *A visit before the fit-out* (frame 151, counting from zero at 30 fps). The saved camera has a 66° vertical field of view at 16:9. The browser adjusts the framing to keep the roof in view and the doors above the scene controls.
+
 ## Rebuild the web assets
 
 The website is already built. To make changes, use a separate checkout, Blender 5.3.1 and 64-bit Python 3.13. From the repository root, run the following in PowerShell with Blender on PATH.
@@ -64,7 +66,7 @@ Use the [local server instructions](../README.md#run-locally). Try the saved vie
 
 Run `python BelgroveHouse/Finishing/check.py` after fetching LFS to verify a release. After deliberate edits, inspect the files and use `--write` to regenerate [the native manifest](SHA256SUMS.txt) and [the repository manifest](../SHA256SUMS). The hashes cover the checked-out binary files, including the full Blender file. They exclude the manifest’s own bytes.
 
-An optional browser check exercises a complete loop, interruption during a zoom, immediate replay, rain and two saved views. Install Playwright independently of the exporter. To test an installed Edge browser, use `--channel msedge` instead of downloading Chromium.
+An optional browser check exercises a complete loop, interruption during a zoom, immediate replay, rain and three saved views. Install Playwright independently of the exporter. To test an installed Edge browser, use `--channel msedge` instead of downloading Chromium.
 
 ```sh
 python -m pip install playwright

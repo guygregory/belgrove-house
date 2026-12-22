@@ -133,16 +133,26 @@ export function setCamera(camera, pose, aspect, original) {
   camera.quaternion.copy(rotation);
   // Open the vertical field on tall screens so the station fascia and the
   // clocktower are visible together with their foreground landmarks.
-  const narrow = {tube:.66,walkway:.73,garden:.83,entrance:.82,terrace:.85,auto:.88,office:.97};
-  const denom = original ? ASPECT : clamp(aspect, narrow[key] || 1.14, 2.1);
+  const narrow = {tube:.66,walkway:.73,garden:.83,terrace:.85,auto:.88,office:.97};
+  let denom = original ? ASPECT : clamp(aspect, narrow[key] || 1.14, 2.1);
+  let shiftY = shift[1];
+  if (key === 'entrance' && !original && pose.clearHeight) {
+    // At the saved lens, the parapet and threshold project 0.23 and 0.21
+    // frame widths above and below the optical axis. Allow 9% sky above
+    // the towers and 3% pavement between the doors and the scene selector.
+    const roof = .23, doors = .21, sky = .09, pavement = .03;
+    const fit = (pose.clearHeight - sky - pavement) / (roof + doors);
+    denom = Math.min(fit, 2.06 * aspect, Math.max(1.33, aspect));
+    shiftY += 1 - 2 * (sky + roof * fit);
+  }
   camera.fov = 2 * Math.atan(18 / lens / denom) * 180 / Math.PI;
   camera.aspect = aspect;
   camera.near = inside(key) ? .04 : aerial(key) ? (eye.y > 60 ? 2.8 : .6) : .13;
   camera.far = 11200;
   camera.updateProjectionMatrix();
-  if (shift[0] || shift[1]) {
+  if (shift[0] || shiftY) {
     camera.projectionMatrix.elements[8] -= shift[0];
-    camera.projectionMatrix.elements[9] -= shift[1];
+    camera.projectionMatrix.elements[9] -= shiftY;
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   }
   camera.updateMatrixWorld(true);

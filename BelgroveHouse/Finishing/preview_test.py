@@ -89,6 +89,12 @@ def verify(page, base, loops):
     credit.wait_for(state='visible')
     assert page.locator('footer').is_visible() and page.evaluate("readTour().mode === 'auto'")
     print('Map credit follows the scene controls and remains on the title and in the guide')
+    page.keyboard.press('Home')
+    page.wait_for_function("() => readTour().view === 'entrance' && readTour().render.key === 'entrance'")
+    entrance = page.evaluate('readTour()')
+    x, y, z = entrance['eye']
+    assert x > 20 and 9 < y < 13 and z < -70 and 15 < entrance['lens'] < 16, 'Check the Euston Road camera'
+    print('Home returns to the wide entrance view across Euston Road')
     if bad:
         raise RuntimeError(bad)
     print('Playback, zoom takeover, restart, rain, Underground and office checks passed')
