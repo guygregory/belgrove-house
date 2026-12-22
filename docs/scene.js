@@ -499,7 +499,9 @@ export class World {
       if (show) switch (group) {
         case 'grid': show = film && frame>=501 && frame<539; break;
         case 'void': case 'foyer': show = key===group; break;
-        case 'ground': show = !lobby && (!distant || tier>0); break;
+        // The ground set includes the full-height brick piers and glazing.
+        // Use distance-based detail at every tier. Only the lobby sets replace it.
+        case 'ground': show = !lobby; break;
         case 'lower': show = !lobby && eye.y<10; break;
         case 'office': show = !high || tier>=2; break;
         case 'floors': show = !distant; break;

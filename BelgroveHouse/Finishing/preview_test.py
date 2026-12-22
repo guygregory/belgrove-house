@@ -174,6 +174,38 @@ def verify_cinematic_frames(page, base):
     assert results['rain'] and not results['sun'], 'Check rain against the fixed skyline camera'
     print('Zoom frames passed with continuous and skipped playback')
     print('Foreground rain visible across the skyline')
+    page.evaluate("""async ({world, T}) => {
+        const {handover, Orbit} = await import('./camera.js');
+        const {canvas, tour} = world;
+        canvas.style.width = '392px';
+        canvas.style.height = '673px';
+        // Probe the visible brickwork on either side of the entrance at Low.
+        // Raycasting uses the current draw range, including distance-based detail.
+        const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0,0,1), 0, 3);
+        function checkPiers(frame, stage) {
+            const walls = world.entries.filter(e => e.group === 'ground' && !e.glass && e.mesh.visible);
+            for (const x of [-8.38, 8.38]) for (const y of [3, 31, 43]) {
+                ray.ray.origin.set(x,y,-41);
+                const hits = ray.intersectObjects(walls.map(e => e.mesh), false);
+                if (!hits.some(({object, face}) => {
+                    const id = object.geometry.attributes.surface.getX(face.a) & 1023;
+                    return tour.surfaces[id].texture === 'London_stock';
+                })) throw Error('Missing brick pier at ' + [x,y,frame,stage]);
+            }
+        }
+        for (const frame of [31, 70, 107]) {
+            world.render({film:true, frame, time:0, paused:true});
+            checkPiers(frame, 'film');
+            const orbit = new Orbit(handover(tour,frame));
+            orbit.rotate(.02,.19);
+            for (const amount of [0, -1, -.63]) {
+                const pose = orbit.zoom(amount);
+                world.render({film:false, frame, pose, weather:'daylight', time:0});
+                checkPiers(frame, 'zoom ' + amount);
+            }
+        }
+    }""", model)
+    print('Low quality brick piers passed in all three aerial shots and after manual zoom')
     page.evaluate("""async ({world, Flight, view}) => {
         const {handover, Orbit} = await import('./camera.js');
         const {canvas, camera, tour} = world;

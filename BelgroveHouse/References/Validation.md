@@ -40,6 +40,8 @@ The [browser check](../Finishing/preview_test.py) runs [the route test](../Finis
 
 ## Cinematic checks
 
+- The `ground` group includes the full-height London stock brick piers and glazing. The Low quality test checks visible brickwork at 3, 31 and 43 metres on both sides of the entrance in the first three aerial shots and after manual zoom. Only the two alternative lobby sets replace this group.
+- Checked façade visibility at all four quality levels for the 848 film frames, their manual camera positions and four zoom distances in each of the 136 aerial frames. Repeated the opening takeover on a 392 × 673 touch viewport using pinch and the zoom controls before selecting a preset.
 - Compared all 47 frames of the reverse view (89–135) at Low and High, tracking the windows on both sides of the skyline. Four lower building volumes shared walls with the taller buildings around them. The web model retains the outer walls. The camera uses a 120 m near plane for this shot only. The nearest visible roof is over 190 m away.
 - At frame 109, the browser test holds the camera still and advances the weather clock. The foreground drops should move in Rain, while the Daylight image should stay unchanged.
 - Checked the office ceiling across frames 255–282 after removing the reflective strip and clips below the slab. The concrete runs continuously above them.
