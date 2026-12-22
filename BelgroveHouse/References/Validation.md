@@ -1,0 +1,48 @@
+# Verification notes
+
+The tour uses the same metre grid and camera data for film playback, manual orbit and saved views. These checks apply to the December 2026 build.
+
+## Camera continuity
+
+The web edit contains 848 frames at 25 fps. The ten tracks contain 767 sampled poses, including overlapping ranges. The 48 kHz stereo source decodes to 1,628,160 samples per channel. The complete loop is 33.92 seconds. [Film.txt](Film.txt) records the source checksums.
+
+Mouse and emulated touch each took control at 22 points in the film. The checks included the office at frame 270, the changes of dominant camera at 290 and 362, the black transition at 500, the terrace at 598 and the closing title. The viewer retained the starting camera position, orientation, projection offset, aspect and optical scale. The two-finger test combined pan and pinch. Re-entering Cinematic during the fade stopped the old source and restarted from zero.
+
+The hotel has a single static draw group of 28,554 triangles at every quality setting. All 17,792 distinct source positions were accounted for in the compressed geometry. Projecting those vertices through all 151 poses from 23 to 29 seconds gave a maximum quantisation difference below 0.001 pixel at 1280 × 720. This measures geometry rounding. It cannot measure differences in shading or motion blur.
+
+| Time | Web frame | Foreground check |
+| --- | --- | --- |
+| 23.72 s | 593 | Roof and return above the station vent |
+| 24.12 s | 603 | Same building beyond the vent |
+| 25.20 s | 630 | Lower windows partially concealed |
+| 26.64 s | 666 | Terrace column crosses the hotel |
+| 27.24 s | 681 | Terrace edge occludes the lower floors |
+| 27.76 s | 694 | Colonnade passes across the façade |
+| 28.40 s | 710 | Columns and terrace edge remain in front |
+
+## Delivery checks
+
+- Reopened the native file in Blender 5.3.1 in a separate folder. Checked the relative paths, camera cuts, saved views and hotel transform. A clean Python 3.13 environment reproduced all 19 generated site files byte for byte.
+- Exercised all 18 combinations of weather and saved view on a desktop viewport and a touch viewport. Switched through every quality level in place. Checked the compass, reset, snapshots and stopping Auto orbit.
+- Rendered 245 frames with 35 repeated quality selections over five screen sizes, including a resize during the closing title.
+- Checked normal AAC playback, Opus fallback, music retry, mute, volume, pause, resume, the help dialog and a simulated tab visibility change. Also tested the HTML audio fallback with Web Audio disabled in Edge.
+- Forced model and optional detail requests to fail, then retried them. With WebGL disabled, the six stills and help remained usable. Served the site at both the server root and a nested path.
+- Tested browser engines on Windows. The Windows Playwright WebKit port rendered the views but provided no Web Audio context and rejected even WAV playback. Native Safari, iOS and Android hardware were not tested.
+
+## Measurements
+
+In a fresh Edge session on Windows with Intel Arc graphics, the local tour was ready in 4.4 seconds. Auto quality moved from Medium to High at a 1440 × 900 viewport. One looping audio source drove ten consecutive repeats. All ten passed through the black transition, the end ident and back to the sunrise.
+
+| Measurement | Recorded value |
+| --- | --- |
+| Render submissions | 17,193 over 339.34 seconds, averaging 50.7 per second |
+| Interval between submissions | Median 18.5 ms · 95th percentile 27.9 ms · 99th percentile 33.8 ms |
+| Cut, transition and loop markers | 240 across ten repeats |
+| Largest difference from the audio clock at those markers | 10.7 ms, within one 40 ms source frame |
+| Peak sampled JavaScript heap | 262 MB, excluding GPU memory and other browser allocations |
+
+The timing check compares the chosen camera time with the audio clock when the browser submits the frame. It does not measure monitor or speaker latency. Rendering can stall under load. In an earlier run with background export work, one of 240 marker samples exceeded 40 ms. The viewer follows the sound clock again on the next draw.
+
+Over a local HTTP link limited to 12 Mbit/s with an added 26 ms request delay, Play appeared in about 16 seconds. The initial medium-detail path requested about 23 MB including optional assets. The four core geometry packets cover every camera before optional planting, roofs and fittings arrive. The opening render and still alternatives are separate from the live 3D scene.
+
+These results describe the test machine. Display resolution, graphics drivers, browser scheduling and network conditions affect other devices. The [browser check](../Finishing/preview_test.py) can exercise a fresh deployment without a build step.

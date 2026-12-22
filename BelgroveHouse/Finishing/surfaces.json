@@ -1,0 +1,1662 @@
+{
+ "Stock": {
+  "rgb": "e0b36b",
+  "rough": 0.84,
+  "metal": 0,
+  "texture": "London_stock",
+  "tile": [
+   3.6,
+   3.6
+  ],
+  "normal": 1
+ },
+ "StockLight": {
+  "rgb": "f3ca86",
+  "rough": 0.84,
+  "metal": 0,
+  "texture": "London_stock",
+  "tile": [
+   3.6,
+   3.6
+  ],
+  "normal": 1,
+  "tint": 0.16
+ },
+ "StockDark": {
+  "rgb": "9e6e49",
+  "rough": 0.82,
+  "metal": 0,
+  "texture": "London_stock",
+  "tile": [
+   3.6,
+   3.6
+  ],
+  "normal": 1,
+  "tint": 0.18
+ },
+ "Buff": {
+  "rgb": "f0c186",
+  "rough": 0.84,
+  "metal": 0,
+  "texture": "brown_brick_02",
+  "tile": [
+   0.75,
+   0.75
+  ],
+  "normal": 0.48,
+  "tint": 0.4
+ },
+ "LondonBrick": {
+  "rgb": "b89e79",
+  "rough": 0.85,
+  "metal": 0,
+  "texture": "brick_wall_09",
+  "tile": [
+   2.12,
+   2.12
+  ],
+  "normal": 0.72,
+  "tint": 0.29
+ },
+ "RedBrick": {
+  "rgb": "933f2d",
+  "rough": 0.86,
+  "metal": 0,
+  "texture": "brick_wall_09",
+  "tile": [
+   2.12,
+   2.12
+  ],
+  "normal": 0.75,
+  "tint": 0.45
+ },
+ "Terracotta": {
+  "rgb": "91442c",
+  "rough": 0.83,
+  "metal": 0,
+  "texture": "brick_wall_09",
+  "tile": [
+   1.75,
+   1.75
+  ],
+  "normal": 0.68,
+  "tint": 0.64
+ },
+ "GothicStone": {
+  "rgb": "c4ad87",
+  "rough": 0.69,
+  "metal": 0,
+  "texture": "concrete_floor_03",
+  "tile": [
+   1.27,
+   1.27
+  ],
+  "normal": 0.35,
+  "tint": 0.66
+ },
+ "ClockSlate": {
+  "rgb": "33383c",
+  "rough": 0.63,
+  "metal": 0.11,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Soot": {
+  "rgb": "5f5048",
+  "rough": 0.86,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "BrickGrey": {
+  "rgb": "514338",
+  "rough": 0.83,
+  "metal": 0,
+  "texture": "brick_wall_09",
+  "tile": [
+   2.12,
+   2.12
+  ],
+  "normal": 0.65,
+  "tint": 0.78
+ },
+ "Mortar": {
+  "rgb": "aca393",
+  "rough": 0.96,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Screed": {
+  "rgb": "a5a7a4",
+  "rough": 0.69,
+  "metal": 0,
+  "texture": "brushed_concrete",
+  "tile": [
+   3.6,
+   3.6
+  ],
+  "normal": 0.3,
+  "tint": 0.53
+ },
+ "Boardform": {
+  "rgb": "aaa9a5",
+  "rough": 0.78,
+  "metal": 0,
+  "texture": "concrete",
+  "tile": [
+   5.2,
+   4.3
+  ],
+  "normal": 0.35,
+  "tint": 0.62
+ },
+ "Cast": {
+  "rgb": "d3d4d0",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": "brushed_concrete",
+  "tile": [
+   2.7,
+   2.7
+  ],
+  "normal": 0.19,
+  "tint": 0.65
+ },
+ "Bare": {
+  "rgb": "a6a6a2",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": "concrete_floor_03",
+  "tile": [
+   2.35,
+   2.35
+  ],
+  "normal": 0.24,
+  "tint": 0.7
+ },
+ "Precast": {
+  "rgb": "d8cdbb",
+  "rough": 0.66,
+  "metal": 0,
+  "texture": "brushed_concrete",
+  "tile": [
+   2,
+   2
+  ],
+  "normal": 0.18,
+  "tint": 0.78
+ },
+ "Stone": {
+  "rgb": "e0d8c8",
+  "rough": 0.64,
+  "metal": 0,
+  "texture": "concrete_floor_03",
+  "tile": [
+   2.75,
+   2.75
+  ],
+  "normal": 0.29,
+  "tint": 0.69
+ },
+ "Terrazzo": {
+  "rgb": "c1bdb4",
+  "rough": 0.42,
+  "metal": 0,
+  "texture": "concrete_floor_03",
+  "tile": [
+   1.35,
+   1.35
+  ],
+  "normal": 0.12,
+  "tint": 0.56
+ },
+ "Slate": {
+  "rgb": "50555b",
+  "rough": 0.58,
+  "metal": 0,
+  "texture": "brushed_concrete",
+  "tile": [
+   1.4,
+   1.4
+  ],
+  "normal": 0.35,
+  "tint": 0.84
+ },
+ "Paving": {
+  "rgb": "d5cebd",
+  "rough": 0.72,
+  "metal": 0,
+  "texture": "Portland_flags",
+  "tile": [
+   3.6,
+   3.6
+  ],
+  "normal": 0.78
+ },
+ "Walk": {
+  "rgb": "b7b1a5",
+  "rough": 0.8,
+  "metal": 0,
+  "texture": "concrete_pavement_02",
+  "tile": [
+   2.4,
+   2.4
+  ],
+  "normal": 0.54,
+  "tint": 0.28
+ },
+ "Asphalt": {
+  "rgb": "373c40",
+  "rough": 0.86,
+  "metal": 0,
+  "texture": "clean_asphalt",
+  "tile": [
+   3,
+   3
+  ],
+  "normal": 0.52,
+  "tint": 0.26
+ },
+ "Gravel": {
+  "rgb": "817969",
+  "rough": 0.86,
+  "metal": 0,
+  "texture": "gravel_ground_01",
+  "tile": [
+   2.8,
+   2.8
+  ],
+  "normal": 0.8,
+  "tint": 0.28
+ },
+ "Grass": {
+  "rgb": "62804b",
+  "rough": 0.93,
+  "metal": 0,
+  "texture": "leafy_grass",
+  "tile": [
+   2.7,
+   2.7
+  ],
+  "normal": 0.63,
+  "tint": 0.7
+ },
+ "Earth": {
+  "rgb": "453323",
+  "rough": 0.95,
+  "metal": 0,
+  "texture": "gravel_ground_01",
+  "tile": [
+   1.6,
+   1.6
+  ],
+  "normal": 0.86,
+  "tint": 0.87
+ },
+ "Bark": {
+  "rgb": "807260",
+  "rough": 0.94,
+  "metal": 0,
+  "texture": "bark_platanus",
+  "tile": [
+   1.8,
+   1.8
+  ],
+  "normal": 0.94,
+  "tint": 0.13
+ },
+ "Timber": {
+  "rgb": "bb8855",
+  "rough": 0.54,
+  "metal": 0,
+  "texture": "oak_wood_planks",
+  "tile": [
+   2.0,
+   2.0
+  ],
+  "normal": 0.27,
+  "tint": 0.18
+ },
+ "Oak": {
+  "rgb": "d2a264",
+  "rough": 0.53,
+  "metal": 0,
+  "texture": "oak_wood_planks",
+  "tile": [
+   1.45,
+   1.45
+  ],
+  "normal": 0.24,
+  "tint": 0.33
+ },
+ "Plaster": {
+  "rgb": "e2e0d9",
+  "rough": 0.83,
+  "metal": 0,
+  "texture": "brushed_concrete",
+  "tile": [
+   1.2,
+   1.2
+  ],
+  "normal": 0.09,
+  "tint": 0.91
+ },
+ "Aluminium": {
+  "rgb": "b8b7ad",
+  "rough": 0.35,
+  "metal": 0.66,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "WhiteMetal": {
+  "rgb": "dee2df",
+  "rough": 0.36,
+  "metal": 0.39,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Enamel": {
+  "rgb": "eff5ff",
+  "rough": 0.22,
+  "metal": 0.26,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Champagne": {
+  "rgb": "b4a38d",
+  "rough": 0.37,
+  "metal": 0.64,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Nickel": {
+  "rgb": "b6b6b1",
+  "rough": 0.26,
+  "metal": 0.85,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Chrome": {
+  "rgb": "dedede",
+  "rough": 0.17,
+  "metal": 0.95,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Bronze": {
+  "rgb": "716454",
+  "rough": 0.3,
+  "metal": 0.66,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Frame": {
+  "rgb": "393f42",
+  "rough": 0.33,
+  "metal": 0.57,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Graphite": {
+  "rgb": "21272c",
+  "rough": 0.37,
+  "metal": 0.38,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Gasket": {
+  "rgb": "181b1d",
+  "rough": 0.7,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Shadow": {
+  "rgb": "0b1014",
+  "rough": 0.94,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Zinc": {
+  "rgb": "797d7f",
+  "rough": 0.54,
+  "metal": 0.7,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Patina": {
+  "rgb": "597677",
+  "rough": 0.61,
+  "metal": 0.42,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "TerraceRail": {
+  "rgb": "357a57",
+  "rough": 0.4,
+  "metal": 0.39,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "HeritageRail": {
+  "rgb": "1d322c",
+  "rough": 0.38,
+  "metal": 0.46,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Lead": {
+  "rgb": "4e575b",
+  "rough": 0.48,
+  "metal": 0.45,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Chalk": {
+  "rgb": "f0eadc",
+  "rough": 0.68,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Porcelain": {
+  "rgb": "f2f0eb",
+  "rough": 0.22,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Joint": {
+  "rgb": "777774",
+  "rough": 0.82,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Charcoal": {
+  "rgb": "393d40",
+  "rough": 0.58,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Rubber": {
+  "rgb": "283135",
+  "rough": 0.77,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Cream": {
+  "rgb": "f1e5c6",
+  "rough": 0.71,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "PipeRed": {
+  "rgb": "a13824",
+  "rough": 0.45,
+  "metal": 0.45,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "PipeBlue": {
+  "rgb": "22517c",
+  "rough": 0.47,
+  "metal": 0.42,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Copper": {
+  "rgb": "b57141",
+  "rough": 0.32,
+  "metal": 0.78,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Electrical": {
+  "rgb": "ecd06c",
+  "rough": 0.56,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Safety": {
+  "rgb": "fcb329",
+  "rough": 0.43,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Petrol": {
+  "rgb": "224b55",
+  "rough": 0.36,
+  "metal": 0.38,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Blue": {
+  "rgb": "123265",
+  "rough": 0.48,
+  "metal": 0.18,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Roundel": {
+  "rgb": "ca302d",
+  "rough": 0.35,
+  "metal": 0.22,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Hazard": {
+  "rgb": "d9422d",
+  "rough": 0.38,
+  "metal": 0.16,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Wayfinding": {
+  "rgb": "10594f",
+  "rough": 0.43,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Letter": {
+  "rgb": "f9f5e7",
+  "rough": 0.42,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "emit": 0.09
+ },
+ "Gold": {
+  "rgb": "d6ae59",
+  "rough": 0.29,
+  "metal": 0.68,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Mirror": {
+  "rgb": "cad5d6",
+  "rough": 0.098,
+  "metal": 1.0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Indic": {
+  "rgb": "ebbc62",
+  "rough": 0.33,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "emit": 2.0
+ },
+ "Screen": {
+  "rgb": "242e35",
+  "rough": 0.23,
+  "metal": 0.15,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Light": {
+  "rgb": "fff1cd",
+  "rough": 0.31,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "emit": 4.6
+ },
+ "ColdLight": {
+  "rgb": "e3f2ff",
+  "rough": 0.34,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "emit": 4.85
+ },
+ "Diffuser": {
+  "rgb": "fbedd9",
+  "rough": 0.32,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "emit": 0.36
+ },
+ "Exit": {
+  "rgb": "26a672",
+  "rough": 0.36,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "emit": 0.7
+ },
+ "PearlGranite": {
+  "rgb": "bdbab2",
+  "rough": 0.68,
+  "metal": 0,
+  "texture": "concrete_floor_03",
+  "tile": [
+   2.14,
+   2.14
+  ],
+  "normal": 0.25,
+  "tint": 0.38
+ },
+ "GreyGranite": {
+  "rgb": "696867",
+  "rough": 0.61,
+  "metal": 0,
+  "texture": "concrete_floor_03",
+  "tile": [
+   2.14,
+   2.14
+  ],
+  "normal": 0.32,
+  "tint": 0.875
+ },
+ "DarkGranite": {
+  "rgb": "343336",
+  "rough": 0.56,
+  "metal": 0,
+  "texture": "concrete_floor_03",
+  "tile": [
+   1.43,
+   1.43
+  ],
+  "normal": 0.24,
+  "tint": 0.974
+ },
+ "Glint": {
+  "rgb": "d3cfbd",
+  "rough": 0.26,
+  "metal": 0.5,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "FacadeSage": {
+  "rgb": "688887",
+  "rough": 0.82,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "FacadePlum": {
+  "rgb": "564856",
+  "rough": 0.82,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "FacadeClay": {
+  "rgb": "c89a72",
+  "rough": 0.83,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "FacadeSky": {
+  "rgb": "92b3bb",
+  "rough": 0.8,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "PaintStone": {
+  "rgb": "c5bcb2",
+  "rough": 0.78,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "BlueSlate": {
+  "rgb": "535b67",
+  "rough": 0.65,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "DeepYellow": {
+  "rgb": "f8ca03",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Linen": {
+  "rgb": "c8aa00",
+  "rough": 0.77,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "blind": true
+ },
+ "Ochre": {
+  "rgb": "cfa700",
+  "rough": 0.76,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "blind": true
+ },
+ "Outglass": {
+  "rgb": "8eb2be",
+  "rough": 0.057,
+  "metal": 0.08,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "glass": 0.145
+ },
+ "Glass": {
+  "rgb": "acced0",
+  "rough": 0.046,
+  "metal": 0.09,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "glass": 0.095
+ },
+ "Crystal": {
+  "rgb": "bddbdb",
+  "rough": 0.09,
+  "metal": 0.05,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "glass": 0.064
+ },
+ "Window": {
+  "rgb": "79959e",
+  "rough": 0.009,
+  "metal": 0.13,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "glass": 0.225
+ },
+ "Spandrel": {
+  "rgb": "596d70",
+  "rough": 0.22,
+  "metal": 0.45,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Opaque": {
+  "rgb": "31444e",
+  "rough": 0.165,
+  "metal": 0.54,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Wine": {
+  "rgb": "78402e",
+  "rough": 0.48,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Teal": {
+  "rgb": "326670",
+  "rough": 0.33,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Canopy": {
+  "rgb": "ddd2b8",
+  "rough": 0.5,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Solar": {
+  "rgb": "1b2f43",
+  "rough": 0.21,
+  "metal": 0.55,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Curb": {
+  "rgb": "b8b0a4",
+  "rough": 0.79,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "PaleRoad": {
+  "rgb": "e9e3c8",
+  "rough": 0.77,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "YellowRoad": {
+  "rgb": "d0a445",
+  "rough": 0.66,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "RoadRed": {
+  "rgb": "ab483a",
+  "rough": 0.71,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Lamp": {
+  "rgb": "fff2c9",
+  "rough": 0.4,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "emit": 2.3
+ },
+ "Signal": {
+  "rgb": "2df481",
+  "rough": 0.35,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "emit": 2.0
+ },
+ "Clock": {
+  "rgb": "f5e0ad",
+  "rough": 0.44,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "emit": 0.38
+ },
+ "Coachwork": {
+  "rgb": "b3202b",
+  "rough": 0.26,
+  "metal": 0.38,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Ink": {
+  "rgb": "171b20",
+  "rough": 0.2,
+  "metal": 0.39,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Lacquer": {
+  "rgb": "3d5766",
+  "rough": 0.175,
+  "metal": 0.62,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Pearl": {
+  "rgb": "dbd9d6",
+  "rough": 0.21,
+  "metal": 0.38,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "CarWindow": {
+  "rgb": "1c2d38",
+  "rough": 0.105,
+  "metal": 0.46,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "TailLight": {
+  "rgb": "b41f20",
+  "rough": 0.25,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "emit": 0.77
+ },
+ "DayRunning": {
+  "rgb": "ffffeb",
+  "rough": 0.19,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "emit": 0.87
+ },
+ "Plate": {
+  "rgb": "ecb335",
+  "rough": 0.43,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "Leaf0": {
+  "rgb": "345849",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf1": {
+  "rgb": "54754a",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf2": {
+  "rgb": "819451",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf3": {
+  "rgb": "678f53",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf4": {
+  "rgb": "91a66b",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf5": {
+  "rgb": "46765d",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf6": {
+  "rgb": "aac262",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf7": {
+  "rgb": "858746",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf8": {
+  "rgb": "5e7c3e",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf9": {
+  "rgb": "b9a263",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf10": {
+  "rgb": "cbb58a",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf11": {
+  "rgb": "c3ccae",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf12": {
+  "rgb": "b777ac",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf13": {
+  "rgb": "d7cfac",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf14": {
+  "rgb": "363f27",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf15": {
+  "rgb": "959a5e",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf16": {
+  "rgb": "704278",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf17": {
+  "rgb": "c8d2af",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf18": {
+  "rgb": "c4cc46",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "Leaf19": {
+  "rgb": "dc7d9b",
+  "rough": 0.74,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65,
+  "leaf": true
+ },
+ "CityPane0": {
+  "rgb": "54626e",
+  "rough": 0.18,
+  "metal": 0.51,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "CityPane1": {
+  "rgb": "43545e",
+  "rough": 0.18,
+  "metal": 0.51,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "CityPane2": {
+  "rgb": "324550",
+  "rough": 0.18,
+  "metal": 0.51,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "CityPane3": {
+  "rgb": "617580",
+  "rough": 0.18,
+  "metal": 0.51,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "CityPane4": {
+  "rgb": "48565c",
+  "rough": 0.18,
+  "metal": 0.51,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "CityPane5": {
+  "rgb": "77838a",
+  "rough": 0.18,
+  "metal": 0.51,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "CityPane6": {
+  "rgb": "3c4856",
+  "rough": 0.18,
+  "metal": 0.51,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "CityPane7": {
+  "rgb": "8a8d88",
+  "rough": 0.18,
+  "metal": 0.51,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "City0": {
+  "rgb": "aaa498",
+  "rough": 0.77,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "City1": {
+  "rgb": "b8b4a9",
+  "rough": 0.77,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "City2": {
+  "rgb": "ac9586",
+  "rough": 0.77,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "City3": {
+  "rgb": "beb29f",
+  "rough": 0.77,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "City4": {
+  "rgb": "837f79",
+  "rough": 0.77,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "City5": {
+  "rgb": "a7aaa9",
+  "rough": 0.77,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "City6": {
+  "rgb": "967964",
+  "rough": 0.77,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ },
+ "City7": {
+  "rgb": "c4bcae",
+  "rough": 0.77,
+  "metal": 0,
+  "texture": null,
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "normal": 0.65
+ }
+}

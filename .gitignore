@@ -1,0 +1,11 @@
+.work/
+*.blend[0-9]*
+*.blend@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+node_modules/
+BelgroveHouse/Renders/
+.venv/
+*.log

@@ -1,0 +1,24 @@
+BELGROVE HOUSE    /    FILM SOURCES
+
+The 25 fps master uses zero-based frames 0 through 847. Blender uses
+frames 1 through 848. All ten original camera tracks, including the
+overlapping ranges, were sampled in the consolidated scene. Sound is
+the original stereo track from "30 sec sizzle 4.mp4". Its AAC/M4A
+copy is bit-identical to the film package. The Opus copy is a fallback.
+The source film, intermediate project files and render logs stay private.
+
+Source SHA-256 values at assembly
+
+024a9df1e39cd6bdb5eaeef35588e98c714d82ee7d2cd36cf45a50643901be1c  delivery.json
+3ee549aae56f9a64c1ba8f00a57f88db8200b0f592a3b2d0c4aee4601edde68a  checkpoint.json
+a3308aa4e5e27980a428aee5564e80b2b38e861a90a90bbcd5f84a3111a5f72c  terrace-splice.json
+efc5012c11e15d6cdc4ad96193dfffaeb913dd5ad4548b52b15d4db3ccd68d7d  edit-list.json
+7bba3aa1cc5e03f07bcc1bdc40072686cb2e397d296f6374eac803dd7d9da2da  Belgrove House - Sizzle 4 - 720p.mp4
+c75aa7fc097810f5a5718e669f6bc1efacb443c80df5ba0e0c315519958f9b17  S4_terrace.blend
+2ab5f4cecd98a21536f05eeff56d1d958f4c4cee2831f2b73ce19165c66ed044  soundtrack.m4a
+
+The corrected hotel is held in a single stationary coordinate system.
+The surrounding buildings share one continuous model for the orbit.
+The web renderer reconstructs the optical effects and lighting in real
+time. The opening still is a separate render of the junction camera.
+The six smaller view images come from the browser.

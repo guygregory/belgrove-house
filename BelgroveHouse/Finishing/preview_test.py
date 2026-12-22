@@ -1,0 +1,95 @@
+"""Exercise this release over HTTP using Playwright in a new browser context."""
+import argparse
+from contextlib import contextmanager
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import threading
+
+from playwright.sync_api import sync_playwright
+
+
+class Static(SimpleHTTPRequestHandler):
+    def log_message(self, message, *args):
+        pass
+
+
+@contextmanager
+def website(url):
+    if url:
+        yield url.rstrip('/') + '/'
+        return
+    docs = Path(__file__).resolve().parents[2] / 'docs'
+    handler = partial(Static, directory=str(docs))
+    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
+        t = threading.Thread(target=server.serve_forever, daemon=True)
+        t.start()
+        try:
+            yield f'http://127.0.0.1:{server.server_port}/'
+        finally:
+            server.shutdown()
+            t.join()
+
+
+def verify(page, base, loops):
+    bad = []
+    page.on('pageerror', lambda error: bad.append(str(error)))
+    page.context.on('response', lambda response: bad.append(f'{response.status} {response.url}')
+                    if response.status >= 400 else None)
+    page.on('console', lambda m: bad.append(m.text) if 'GL_INVALID_' in m.text else None)
+    page.goto(base, wait_until='domcontentloaded')
+    page.wait_for_selector('#begin:visible,#fallback:visible', timeout=120000)
+    if page.locator('#fallback').is_visible():
+        raise RuntimeError(f'3D unavailable. Check GPU acceleration and site files. {bad}')
+    page.evaluate("async () => {window.readTour = (await import('./app.js')).status}")
+    assert page.evaluate("readTour().mode === 'opening' && !readTour().audioRunning")
+    print('Ready in', round(page.evaluate('performance.now()')/1000, 2), 'seconds')
+    page.locator('#begin').click()
+    page.wait_for_function('() => readTour().audioRunning && readTour().frame > 0')
+    s = page.evaluate('readTour()')
+    if s['samples'] is not None:
+        assert abs(s['samples'] / s['rate'] - 33.92) < 1e-5
+    print('Playing', s['format'], s['rate'], 'Hz')
+    for i in range(1, loops + 1):
+        page.wait_for_function('end => readTour().elapsed >= end', arg=33.92*i+.12, timeout=60000)
+        assert page.evaluate("readTour().audioRunning && readTour().mode === 'cinematic'")
+        print('Completed loop', i)
+    page.wait_for_function('() => readTour().frame >= 283 && readTour().frame < 297', timeout=50000)
+    page.mouse.move(500, 350)
+    page.mouse.down()
+    page.mouse.move(514, 356)
+    page.mouse.up()
+    page.wait_for_function("() => readTour().mode === 'manual' && readTour().fading")
+    assert page.evaluate("['office','void'].includes(readTour().render.key)")
+    page.locator('#cinematic').click()
+    page.wait_for_function('() => readTour().audioRunning && !readTour().fading && readTour().frame < 28')
+    page.locator('#mode').click()
+    page.locator('[data-light=rain]').click()
+    for view in ('tube', 'office'):
+        page.locator(f'[data-view={view}]').click()
+        page.wait_for_function('id => readTour().view === id && readTour().render.key === id', arg=view)
+        assert page.evaluate("readTour().weather === 'rain'")
+    page.wait_for_function('() => !readTour().fading && !readTour().audioRunning')
+    if bad:
+        raise RuntimeError(bad)
+    print('Playback, zoom takeover, restart, rain, Underground and office checks passed')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--url', help='Preview a deployed copy instead of the local docs folder')
+    parser.add_argument('--channel', choices=['chrome', 'msedge'], help='Use an installed Chromium browser')
+    parser.add_argument('--loops', type=int, default=1)
+    args = parser.parse_args()
+    with website(args.url) as base, sync_playwright() as pw:
+        browser = pw.chromium.launch(channel=args.channel, headless=True,
+                                     args=['--enable-webgl', '--enable-gpu', '--mute-audio'])
+        try:
+            page = browser.new_page(viewport={'width': 1280, 'height': 800})
+            verify(page, base, args.loops)
+        finally:
+            browser.close()
+
+
+if __name__ == '__main__':
+    main()
