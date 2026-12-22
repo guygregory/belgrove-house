@@ -42,6 +42,25 @@ The [browser check](../Finishing/preview_test.py) runs [the route test](../Finis
 - The [browser test](../Finishing/preview_test.py) draws frames 294–296 and 367 after two different camera histories. The resulting images must match pixel for pixel. This catches highlights carried across a completed dissolve when playback skips frames.
 - The [asset check](../Finishing/check.py) verifies that the terrace planter panels and the sign facing Euston Road are matte and emit no light. The façade sign uses the supplied artwork. The interface and closing title retain their original colours.
 
+## Window reflections
+
+From **Terrace**, turn towards the glass and watch the reflected roofline cross the upright frames. Each pane bends the reflection a little differently. The bend stays fixed on the glass when the camera moves. The room behind the window and the frames keep their geometry.
+
+The [window shader](../../docs/shaders.js) adapts the [One Microsoft Place reflection pattern](https://github.com/guygregory/OMP/blob/main/docs/scene.js#L159-L175) for 52 glass finishes and eight distant façade textures. Along the terrace it follows the measured frame spacing. On the textured façades a mask separates the panes from the brickwork, window frames and sills. The effect fades when the panes cover only a few pixels. All quality levels use the existing reflection texture and rendering passes.
+
+The [browser check](../Finishing/preview_test.py) switches the effect off and back on separately for the terrace, surrounding buildings and distant façades. Each comparison must change the picture, then reproduce the original pixels. The check also excludes the sign, planters, window reveals, vehicle glass and mirrors. The motion review compared 495 frames across all ten shots, including frames 89–135 and 501–735.
+
+Trials in Edge on Windows with Intel Arc graphics compared the new shader with [the preceding version](https://github.com/guygregory/belgrove-house/blob/518d2fde641c300856102ebd9620cda6043e0bb5/docs/shaders.js). Each tier used ten pairs of warmed runs for each of seven workloads. They covered the six views, Cinematic, close-ups, skyline, Auto orbit, Rain and Golden Hour. Each pair used identical camera poses, resolution and geometry, with the two versions taking turns to run first. WebGL timer queries measured GPU time per frame. Draw counts matched.
+
+| Quality | Browser viewport | Median paired change | Median time added per frame |
+| --- | --- | ---: | ---: |
+| Low | 390 × 844 at 2× pixel density | +0.81% | 0.08 ms |
+| Medium | 1280 × 720 | +0.94% | 0.19 ms |
+| High | 1280 × 720 | +0.73% | 0.17 ms |
+| Ultra | 1920 × 1080 | +0.96% | 0.34 ms |
+
+Across all 280 paired runs the median change was +0.80%. The middle half ranged from −0.37% to +2.26%. The skyline was the most demanding case for reflections at +2.63% across tiers. The Low trial used an emulated viewport on the same PC. Mobile GPUs and other browsers may differ.
+
 ## Delivery checks
 
 - Reopened the native file in Blender 5.3.1 in a separate folder. Checked the relative paths, camera cuts, saved views and hotel transform. A clean Python 3.13 environment reproduced all 19 generated site files byte for byte.

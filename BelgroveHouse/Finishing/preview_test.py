@@ -150,6 +150,44 @@ def verify_cinematic_frames(page, base):
     assert results['rain'] and not results['sun'], 'Check rain against the fixed skyline camera'
     print('Zoom frames passed with continuous and skipped playback')
     print('Foreground rain visible across the skyline')
+    glass = page.evaluate("""async ({world, view}) => {
+        const {PANE} = await import('./shaders.js');
+        const table = world.uniforms.finishes.value;
+        const data = table.image.data;
+        const saved = data.slice();
+        // The fourth component of the second texel holds style and flags.
+        const finish = i => table.image.width*4*i + 7;
+        const terrace = view(world.tour, 'terrace');
+        const excluded = ['Commute glass', 'Mirror', 'Belgrove | north light box',
+                          'West | patinated planters', 'Front | Window reveals'];
+        function frame(k) {
+            const film = k !== 'terrace';
+            world.render({film, pose:terrace, frame:film ? k : 590, weather:'daylight', time:0});
+            return world.canvas.toDataURL();
+        }
+        function bends(k, match) {
+            // Toggle just one family of windows and repeat an identical view.
+            const normal = frame(k);
+            world.tour.surfaces.forEach(({name}, i) => {
+                if (match.test(name)) data[finish(i)] &= ~PANE;
+            });
+            table.needsUpdate = true;
+            const flat = frame(k);
+            data.set(saved);
+            table.needsUpdate = true;
+            return normal !== flat && normal === frame(k);
+        }
+        return {
+            exclusions: world.tour.surfaces.every(({name}, i) =>
+                !excluded.includes(name) || !(saved[finish(i)] & PANE)),
+            terrace: bends('terrace', /^Promenade /),
+            film: bends(628, /^Promenade /),
+            nearby: bends(109, /^CityPane/),
+            distant: bends(109, /^Film facade /),
+        };
+    }""", model)
+    assert all(glass.values()), f'Check window reflection coverage and repeatability {glass}'
+    print('Window reflections passed for the terrace, film, nearby buildings and skyline')
     check = Path(__file__).with_name('check_flights.js').read_text('utf-8')
     flights = page.evaluate(check, model)
     assert flights == {'pairs': 30, 'panes': 10}, flights

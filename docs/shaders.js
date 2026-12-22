@@ -1,5 +1,5 @@
 // Finishes are supplied by the native Blender scene. Each row has three
-// texels: linear tint and roughness, response, then the tile mean and index.
+// texels: linear tint and roughness, response, then tile parameters and index.
 import * as T from './vendor/three.module.min.js';
 
 function kind(n, m) {
@@ -8,19 +8,44 @@ function kind(n, m) {
   if (n === 'West | travelling cyan light') return 4;
   if (m.alpha > 0) return 6;
   if (/Leaf\d|Foliage|Flower|Tree |Cannop|Canopy \d|autumn|leaves|London plane|Petal|Needle/i.test(n)) return 1;
+  if (n === 'Barlow lower pane' || n === 'GNH | Clerestory') return 2;
   if (/glass|^CityPane|window pane|\| Panes|mirror|^Loft glass|^HeritagePane|\| Curtain|dark glazing/i.test(n)) return 2;
   if (/Asphalt|paving|Walk$|Granite|^Tarmac|^Road|^Paving|^Kerb|^Joint$|^Curb/.test(n)) return 3;
   if (/^Roundel|^Blue$|^Enamel|^Clock$|^Arrow|^Exit|^Sign/.test(n)) return 8;
   return 0;
 }
 
+// Keep the existing lighting response separate from the pane flag. For
+// example, coated windows retain their original metalness and roughness.
+// The non-standard names below come from the landmark meshes in the film.
+export const PANE = 16;
+const TERRACE = 32;
+function windowGlass(name, style) {
+  if (style === 6) return true;
+  if (style === 2) return name !== 'Commute glass' && name !== 'Mirror';
+  return /^(Bloomsbury \| deep lights|Court \| dusk \d|Cubitt \| Sheen|Loggia \| warm reflection|Midland \| leaded window|Roof \| grey glazing|Standard \| reflected \d|Thames \| blue envelope)$/.test(name);
+}
+
+// The distant London tiles contain six bays by four floors. Their albedo
+// is sampled directly, so the unused colour mean can hold the half-width,
+// half-height and sash layout from the Blender elevation generator.
+const openings = [
+  [.218,.295,0],[.226,.287,0],[.237,.310,0],[.260,.329,0],
+  [.275,.317,0],[.340,.328,0],[.449,.404,1],[.468,.415,1]
+];
+
 export function palette(materials, tiles) {
   const data = new Float32Array(materials.length * 12);
   materials.forEach((m, i) => {
     const texture = tiles.names.indexOf(m.texture);
     const style = kind(m.name, m);
-    data.set([...m.color, m.rough, m.metal, m.emit, m.alpha, style,
-              ...(tiles.averages[texture] || [1,1,1]), texture], i * 12);
+    const opening = style === 10 && openings[m.name.slice('Film facade '.length)];
+    const pane = opening || windowGlass(m.name, style);
+    const finish = style | (pane ? PANE : 0)
+                         | (pane && m.name.startsWith('Promenade |') ? TERRACE : 0);
+    const pattern = opening || tiles.averages[texture];
+    data.set([...m.color, m.rough, m.metal, m.emit, m.alpha, finish,
+              ...(pattern || [1,1,1]), texture], i * 12);
   });
   const texture = new T.DataTexture(data, 3, materials.length, T.RGBAFormat, T.FloatType);
   texture.needsUpdate = true;
@@ -161,9 +186,41 @@ vec3 bump(vec3 n,vec3 dp1,vec3 dp2,vec2 uv1,vec2 uv2,vec2 offset) {
   return normalize(n+scale*(offset.x*tangent+offset.y*bitangent));
 }
 
+// The two terrace elevations have continuous glass meshes spanning many
+// bays. Anchor the panel changes at their actual mullions and spandrels.
+vec2 terraceBay(vec3 p, vec3 normal) {
+  float bay=abs(normal.x)<.5 ? (abs(p.x)-12.12)*(3./3.91) :
+            p.z<0. ? (-p.z-4.14)*(18./28.67) : (p.z-13.25)*(15./25.05);
+  return vec2(bay,(p.y-18.7)/3.5);
+}
+
+// OMP's world-anchored panel tilt and gentle bow. The reflection changes
+// with viewing angle but the imperfections stay put on the building.
+vec3 paneRay(vec3 ray, vec3 p, vec3 normal, bool terrace, float detail) {
+  vec2 uv=abs(normal.y)>.75 ? p.xz : vec2(p.x+p.z,p.y);
+  vec2 grid=terrace ? terraceBay(p,normal) : uv/vec2(1.55,2.1);
+  float seed=fract(sin(dot(floor(grid),vec2(12.32,61.86)))*928.32);
+  // Ease out the offset at a nominal bay edge where no frame hides it.
+  vec2 edge=abs(fract(grid)-.5);
+  float weight=terrace ? 1. : 1.-smoothstep(.35,.5,max(edge.x,edge.y));
+  vec2 bow=vec2(.004*cos(uv.x*3.),.007*sin(uv.y*3.)+.014*(seed-.5)*weight);
+  ray.xy+=bow*detail;
+  return normalize(ray);
+}
+
+// Clip to the individual lights in the tiled elevations, excluding frames.
+float mappedPane(vec2 uv, vec3 opening) {
+  vec2 p=fract(uv*vec2(6.,4.))-vec2(.5,.493);
+  vec2 inset=opening.xy-abs(p);
+  float bar=abs(p.y-mix(.006,.210,opening.z))-.01;
+  if(opening.z<.5) bar=min(bar,abs(p.x)-.009);
+  return smoothstep(0.,.035,min(bar,min(inset.x,inset.y)));
+}
+
 void main() {
   float metal=response.r, emission=response.g, alpha=response.b;
-  int style=int(response.w);
+  int finish=int(response.w);
+  int style=finish & 15;
   vec3 toward=cameraPosition-point;
   float distanceToEye=length(toward);
   vec3 V=toward/max(distanceToEye,.0001);
@@ -215,6 +272,15 @@ void main() {
   if(point.y>4.6 && point.y<9.4 && abs(point.z)<38. && abs(point.x)<16.)
     interiorLight*=.91;
   vec3 R=reflect(-V,n);
+  float windows=0.;
+  if((finish & ${PANE})!=0) {
+    // Retire the distortion once a bay is only a couple of pixels wide.
+    float footprint=max(max(fwidth(point.x),fwidth(point.z)),fwidth(point.y));
+    float detail=1.-smoothstep(.22,.88,footprint);
+    if(style==10) windows=detail*mappedPane(vTile,pattern.rgb);
+    if(detail>0. && (style!=10 || windows>0.))
+      R=paneRay(R,point,n,(finish & ${TERRACE})!=0,detail);
+  }
   float NoV=clamp(dot(V,n),.0,1.);
   float fresnel=pow(1.-NoV,4.);
   float NoL=max(dot(n,sunshine),0.);
@@ -319,6 +385,15 @@ void main() {
     // its reflection for one instant before it passes the near plane.
     if(interior>0. && interior<1.) strength*=smoothstep(.55,4.7,distanceToEye);
     opacity=strength;
+  } else if(windows>0.) {
+    // Distant windows are painted into the London textures. A faint
+    // reflection uses the existing city probe without local parallax.
+    // Use an explicit mip here. Adjacent pixels can fall on masonry
+    // and skip the texture lookup, leaving implicit gradients undefined.
+    vec4 city=textureLod(probe,sphereUV(R),1.);
+    vec3 sky=mix(vec3(.51,.65,.77),vec3(.73,.54,.46),gold);
+    vec3 reflection=mix(sky,city.rgb,city.a);
+    lit=mix(lit,reflection*reflection*(.5-.16*wet)*obstruction,.075*windows);
   } else if(style==2 || metal>.2 || rough<.29 || (style==3 && wet>.05)){
     vec3 reflection=environment(point,R);
     float amount=style==2?.32+.48*fresnel:clamp((.17+.19*fresnel)*metal+(1.-rough)*fresnel*.32,0.,.63);
